@@ -1169,6 +1169,7 @@ class _TOOLKITEVENT:
         buttonDown = false  # TODO
         delta = 0  # TODO
         clickCount = 0  # TODO
+        ...
 
 
 # Interfaces
@@ -1408,7 +1409,8 @@ class NativeApplication(EventDispatcher):
     def addEventListener(self, type: String, listener: callable,
                          useCapture: Boolean = false, priority: int = 0,
                          useWeakReference: Boolean = false):
-        raise NotImplementedError
+        # TODO: This is overriden. Figure out what it does differently
+        super().addEventListener(type, listener, useCapture, priority, useWeakReference)
 
     def clear(self):
         raise NotImplementedError
