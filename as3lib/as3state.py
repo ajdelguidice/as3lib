@@ -8,10 +8,15 @@ platform = None  # Windows, Linux, or Darwin
 displayserver = None  # x11 or wayland (linux), x11 or native (darwin)
 librarydirectory = None  # full path to as3lib (this library)
 startTime = None  # logs start time for flash.utils.getTimer
-printOnce = []
+printOnce = []  # Implementation detail of helpers.printOnce
 
-nativeApplication = None  # The native application instance for the running application
-audioDeviceManager = None  # The singleton for flash.media.AudioDeviceManager
+# initcheck
+initdone = False  # Variable to make sure this module has initialised
+initerror = []  # List of errors that happened during initialisation
+
+# Storage for singletons
+nativeApplication = None  # flash.desktop.NativeApplication
+audioDeviceManager = None  # flash.media.AudioDeviceManager
 
 # Main file header information (Default values are placeholders)
 swfVersion = 44
@@ -44,7 +49,3 @@ documentsdirectory = None
 
 # flash.utils
 intervals = {}  # Storage for timers set by setInterval and setTimeout
-
-# initcheck
-initdone = False  # Variable to make sure this module has initialised
-initerror = []  # List of errors that happened during initialisation
