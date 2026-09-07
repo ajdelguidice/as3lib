@@ -362,26 +362,36 @@ class _TOOLKITEVENT:
             return Keyboard.ESCAPE
         if keysym_num == 32:
             return Keyboard.SPACE
-        if keysym_num == 65365:
+        # PageUp or Numpad_PageUp
+        if keysym_num in {65365, 65434}:
             return Keyboard.PAGE_UP
-        if keysym_num == 65366:
+        # PageDown or Numpad_PageDown
+        if keysym_num in {65366, 65435}:
             return Keyboard.PAGE_DOWN
-        if keysym_num == 65367:
+        # End or Numpad_End
+        if keysym_num in {65367, 65436}:
             return Keyboard.END
-        if keysym_num == 65360:
+        # Home or Numpad_Home
+        if keysym_num in {65360, 65429}:
             return Keyboard.HOME
-        if keysym_num == 65361:
+        # Left or Numpad_Left
+        if keysym_num in {65361, 65430}:
             return Keyboard.LEFT
-        if keysym_num == 65362:
+        # Up or Numpad_Up
+        if keysym_num in {65362, 65431}:
             return Keyboard.UP
-        if keysym_num == 65363:
+        # Right or Numpad_Right
+        if keysym_num in {65363, 65432}:
             return Keyboard.RIGHT
-        if keysym_num == 65364:
+        # Down or Numpad_Down
+        if keysym_num in {65364, 65433}:
             return Keyboard.DOWN
 
-        if keysym_num == 65379:
+        # Insert or Numpad_Insert
+        if keysym_num in {65379, 65438}:
             return Keyboard.INSERT
-        if keysym_num == 65535:
+        # Delete or Numpad_Delete
+        if keysym_num in {65535, 65439}:
             return Keyboard.DELETE
 
         if keysym_num in {41, 48}:  # ), 0
@@ -458,26 +468,25 @@ class _TOOLKITEVENT:
         if keysym_num in {90, 122}:
             return Keyboard.Z
 
-        # TODO: Numpad alternate keys should go with their normal keys, not the normal Numpad keys
-        if keysym_num in {65438, 65456}:
+        if keysym_num == 65456:
             return Keyboard.NUMPAD_0
-        if keysym_num in {65436, 65457}:
+        if keysym_num == 65457:
             return Keyboard.NUMPAD_1
-        if keysym_num in {65433, 65458}:
+        if keysym_num == 65458:
             return Keyboard.NUMPAD_2
-        if keysym_num in {65435, 65459}:
+        if keysym_num == 65459:
             return Keyboard.NUMPAD_3
-        if keysym_num in {65430, 65460}:
+        if keysym_num == 65460:
             return Keyboard.NUMPAD_4
-        if keysym_num in {65437, 65461}:
+        if keysym_num == 65461:
             return Keyboard.NUMPAD_5
-        if keysym_num in {65432, 65462}:
+        if keysym_num == 65462:
             return Keyboard.NUMPAD_6
-        if keysym_num in {65429, 65463}:
+        if keysym_num == 65463:
             return Keyboard.NUMPAD_7
-        if keysym_num in {65431, 65464}:
+        if keysym_num == 65464:
             return Keyboard.NUMPAD_8
-        if keysym_num in {65434, 65465}:
+        if keysym_num == 65465:
             return Keyboard.NUMPAD_9
         if keysym_num == 65450:
             return Keyboard.NUMPAD_MULTIPLY
@@ -487,7 +496,7 @@ class _TOOLKITEVENT:
             return Keyboard.NUMPAD_ENTER
         if keysym_num == 65453:
             return Keyboard.NUMPAD_SUBTRACT
-        if keysym_num in {65454, 65439}:  # ., del
+        if keysym_num == 65454:
             return Keyboard.NUMPAD_DECIMAL
         if keysym_num == 65455:
             return Keyboard.NUMPAD_DIVIDE
