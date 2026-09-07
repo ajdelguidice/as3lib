@@ -1,10 +1,11 @@
 from __future__ import annotations
 from as3lib import (as3state, ArgumentError, Array, Boolean, false, int, null,
                     Number, Object, String, true, uint, Vector)
-from as3lib.flash.display import NativeWindow
+from as3lib.flash.display import BitmapData, InteractiveObject, NativeWindow
 from as3lib.flash.events import (Event, EventDispatcher, InvokeEvent,
                                  KeyboardEvent, MouseEvent)
 from as3lib.flash.filesystem import File
+from as3lib.flash.geom import Point
 from as3lib.flash.ui import Keyboard, KeyLocation
 from as3lib.helpers import staticproperty
 import sys
@@ -13,6 +14,321 @@ import platform
 
 
 class _TOOLKITEVENT:
+    def GetCharCode(keyCode, isShiftPressed):
+        # NOTE: All charCodes are based on the US_QWERTY layout. This is intentional
+
+        if keyCode == Keyboard.BACKSPACE:
+            return uint(8)
+        if keyCode == Keyboard.TAB:
+            return uint(9)
+
+        if keyCode == Keyboard.ENTER:
+            return uint(13)
+
+        # COMMAND  # TODO
+        # NUMPAD  # TODO
+
+        if keyCode == Keyboard.ESCAPE:
+            return uint(27)
+
+        if keyCode == Keyboard.SPACE:
+            return uint(32)
+
+        if keyCode == Keyboard.DELETE:
+            return uint(127)
+
+        if keyCode == Keyboard.NUMBER_0:
+            if isShiftPressed:
+                return uint(41)  # )
+            return uint(48)  # 0
+        if keyCode == Keyboard.NUMBER_1:
+            if isShiftPressed:
+                return uint(33)  # !
+            return uint(49)  # 1
+        if keyCode == Keyboard.NUMBER_2:
+            if isShiftPressed:
+                return uint(64)  # @
+            return uint(50)  # 2
+        if keyCode == Keyboard.NUMBER_3:
+            if isShiftPressed:
+                return uint(35)  # #
+            return uint(51)  # 3
+        if keyCode == Keyboard.NUMBER_4:
+            if isShiftPressed:
+                return uint(36)  # $
+            return uint(52)  # 4
+        if keyCode == Keyboard.NUMBER_5:
+            if isShiftPressed:
+                return uint(37)  # %
+            return uint(53)  # 5
+        if keyCode == Keyboard.NUMBER_6:
+            if isShiftPressed:
+                return uint(94)  # ^
+            return uint(54)  # 6
+        if keyCode == Keyboard.NUMBER_7:
+            if isShiftPressed:
+                return uint(38)  # &
+            return uint(55)  # 7
+        if keyCode == Keyboard.NUMBER_8:
+            if isShiftPressed:
+                return uint(42)  # *
+            return uint(56)  # 8
+        if keyCode == Keyboard.NUMBER_9:
+            if isShiftPressed:
+                return uint(40)  # (
+            return uint(57)  # 9
+
+        if keyCode == Keyboard.A:
+            if isShiftPressed:
+                return uint(65)  # A
+            return uint(97)  # a
+        if keyCode == Keyboard.B:
+            if isShiftPressed:
+                return uint(66)  # B
+            return uint(98)  # b
+        if keyCode == Keyboard.C:
+            if isShiftPressed:
+                return uint(67)  # C
+            return uint(99)  # c
+        if keyCode == Keyboard.D:
+            if isShiftPressed:
+                return uint(68)  # D
+            return uint(100)  # d
+        if keyCode == Keyboard.E:
+            if isShiftPressed:
+                return uint(69)  # E
+            return uint(101)  # e
+        if keyCode == Keyboard.F:
+            if isShiftPressed:
+                return uint(70)  # F
+            return uint(102)  # f
+        if keyCode == Keyboard.G:
+            if isShiftPressed:
+                return uint(71)  # G
+            return uint(103)  # g
+        if keyCode == Keyboard.H:
+            if isShiftPressed:
+                return uint(72)  # H
+            return uint(104)  # h
+        if keyCode == Keyboard.I:
+            if isShiftPressed:
+                return uint(73)  # I
+            return uint(105)  # i
+        if keyCode == Keyboard.J:
+            if isShiftPressed:
+                return uint(74)  # J
+            return uint(106)  # j
+        if keyCode == Keyboard.K:
+            if isShiftPressed:
+                return uint(75)  # K
+            return uint(107)  # k
+        if keyCode == Keyboard.L:
+            if isShiftPressed:
+                return uint(76)  # L
+            return uint(108)  # l
+        if keyCode == Keyboard.M:
+            if isShiftPressed:
+                return uint(77)  # M
+            return uint(109)  # m
+        if keyCode == Keyboard.N:
+            if isShiftPressed:
+                return uint(78)  # N
+            return uint(110)  # n
+        if keyCode == Keyboard.O:
+            if isShiftPressed:
+                return uint(79)  # O
+            return uint(111)  # o
+        if keyCode == Keyboard.P:
+            if isShiftPressed:
+                return uint(80)  # P
+            return uint(112)  # p
+        if keyCode == Keyboard.Q:
+            if isShiftPressed:
+                return uint(81)  # Q
+            return uint(113)  # q
+        if keyCode == Keyboard.R:
+            if isShiftPressed:
+                return uint(82)  # R
+            return uint(114)  # r
+        if keyCode == Keyboard.S:
+            if isShiftPressed:
+                return uint(83)  # S
+            return uint(115)  # s
+        if keyCode == Keyboard.T:
+            if isShiftPressed:
+                return uint(84)  # T
+            return uint(116)  # t
+        if keyCode == Keyboard.U:
+            if isShiftPressed:
+                return uint(85)  # U
+            return uint(117)  # u
+        if keyCode == Keyboard.V:
+            if isShiftPressed:
+                return uint(86)  # V
+            return uint(118)  # v
+        if keyCode == Keyboard.W:
+            if isShiftPressed:
+                return uint(87)  # W
+            return uint(119)  # w
+        if keyCode == Keyboard.X:
+            if isShiftPressed:
+                return uint(88)  # X
+            return uint(120)  # x
+        if keyCode == Keyboard.Y:
+            if isShiftPressed:
+                return uint(89)  # Y
+            return uint(121)  # y
+        if keyCode == Keyboard.Z:
+            if isShiftPressed:
+                return uint(90)  # Z
+            return uint(122)  # z
+
+        if keyCode == Keyboard.NUMPAD_0:
+            return uint(48)
+        if keyCode == Keyboard.NUMPAD_1:
+            return uint(49)
+        if keyCode == Keyboard.NUMPAD_2:
+            return uint(50)
+        if keyCode == Keyboard.NUMPAD_3:
+            return uint(51)
+        if keyCode == Keyboard.NUMPAD_4:
+            return uint(52)
+        if keyCode == Keyboard.NUMPAD_5:
+            return uint(53)
+        if keyCode == Keyboard.NUMPAD_6:
+            return uint(54)
+        if keyCode == Keyboard.NUMPAD_7:
+            return uint(55)
+        if keyCode == Keyboard.NUMPAD_8:
+            return uint(56)
+        if keyCode == Keyboard.NUMPAD_9:
+            return uint(57)
+        if keyCode == Keyboard.NUMPAD_MULTIPLY:
+            return uint(42)
+        if keyCode == Keyboard.NUMPAD_ADD:
+            return uint(43)
+        if keyCode == Keyboard.NUMPAD_ENTER:
+            return uint(13)
+        if keyCode == Keyboard.NUMPAD_SUBTRACT:
+            return uint(45)
+        if keyCode == Keyboard.NUMPAD_DECIMAL:
+            return uint(46)
+        if keyCode == Keyboard.NUMPAD_DIVIDE:
+            return uint(47)
+
+        if keyCode == Keyboard.SEMICOLON:
+            if isShiftPressed:
+                return uint(58)  # :
+            return uint(59)  # ;
+        if keyCode == Keyboard.EQUAL:
+            if isShiftPressed:
+                return uint(43)  # +
+            return uint(61)  # =
+        if keyCode == Keyboard.COMMA:
+            if isShiftPressed:
+                return uint(60)  # <
+            return uint(44)  # ,
+        if keyCode == Keyboard.MINUS:
+            if isShiftPressed:
+                return uint(95)  # _
+            return uint(45)  # -
+        if keyCode == Keyboard.PERIOD:
+            if isShiftPressed:
+                return uint(62)  # >
+            return uint(46)  # .
+        if keyCode == Keyboard.SLASH:
+            if isShiftPressed:
+                return uint(63)  # ?
+            return uint(47)  # /
+        if keyCode == Keyboard.BACKQUOTE:
+            if isShiftPressed:
+                return uint(126)  # ~
+            return uint(96)  # `
+
+        if keyCode == Keyboard.LEFTBRACKET:
+            if isShiftPressed:
+                return uint(123)  # {
+            return uint(91)  # [
+        if keyCode == Keyboard.BACKSLASH:
+            if isShiftPressed:
+                return uint(124)  # |
+            return uint(92)  # \
+        if keyCode == Keyboard.RIGHTBRACKET:
+            if isShiftPressed:
+                return uint(125)  # }
+            return uint(93)  # ]
+        if keyCode == Keyboard.QUOTE:
+            if isShiftPressed:
+                return uint(34)  # "
+            return uint(39)  # '
+
+        # TODO
+        # RED = uint(0x01000000)
+        # GREEN = uint(0x01000001)
+        # YELLOW = uint(0x01000002)
+        # BLUE = uint(0x01000003)
+        # CHANNEL_UP = uint(0x01000004)
+        # CHANNEL_DOWN = uint(0x01000005)
+        # RECORD = uint(0x01000006)
+        # PLAY = uint(0x01000007)
+        # PAUSE = uint(0x01000008)
+        # STOP = uint(0x01000009)
+        # FAST_FORWARD = uint(0x0100000A)
+        # REWIND = uint(0x0100000B)
+        # SKIP_FORWARD = uint(0x0100000C)
+        # SKIP_BACKWARD = uint(0x0100000D)
+        # NEXT = uint(0x0100000E)
+        # PREVIOUS = uint(0x0100000F)
+        # LIVE = uint(0x01000010)
+        # LAST = uint(0x01000011)
+        # MENU = uint(0x01000012)
+        # INFO = uint(0x01000013)
+        # GUIDE = uint(0x01000014)
+        # EXIT = uint(0x01000015)
+        # BACK = uint(0x01000016)
+        # AUDIO = uint(0x01000017)
+        # SUBTITLE = uint(0x01000018)
+        # DVR = uint(0x01000019)
+        # VOD = uint(0x0100001A)
+        # INPUT = uint(0x0100001B)
+        # SETUP = uint(0x0100001C)
+        # HELP = uint(0x0100001D)
+        # MASTER_SHELL = uint(0x0100001E)
+        # SEARCH = uint(0x0100001F)
+        # PLAY_PAUSE = uint(0x01000020)
+
+
+        # SHIFT
+        # CONTROL
+        # ALTERNATE
+        # CAPS_LOCK
+        # PAGE_UP
+        # PAGE_DOWN
+        # END
+        # HOME
+        # LEFT
+        # UP
+        # RIGHT
+        # DOWN
+        # INSERT
+        # F1
+        # F2
+        # F3
+        # F4
+        # F5
+        # F6
+        # F7
+        # F8
+        # F9
+        # F10
+        # F11
+        # F12
+        # F13
+        # F14
+        # F15
+        # NOTE: Ruffle does the same here for keys with no charCode
+        return uint(0)
+
     def TkGetKeyCode(event):
         # NOTE: Can't easily use keycode here because keycodes are
         #       platform specific. Using keysym, while incorrect for keyboards
@@ -142,6 +458,7 @@ class _TOOLKITEVENT:
         if keysym_num in {90, 122}:
             return Keyboard.Z
 
+        # TODO: Numpad alternate keys should go with their normal keys, not the normal Numpad keys
         if keysym_num in {65438, 65456}:
             return Keyboard.NUMPAD_0
         if keysym_num in {65436, 65457}:
@@ -276,17 +593,17 @@ class _TOOLKITEVENT:
 
     def TkGetKeyboardEvent(event):
         # TODO
-        charCode = 0  # TODO
-
         keyCode = _TOOLKITEVENT.TkGetKeyCode(event)
+
+        shiftKey = false  # TODO
+
+        charCode = GetCharCode(keyCode, shiftKey)
 
         keyLocation = KeyLocation.STANDARD  # TODO
 
         ctrlKey = false  # TODO
 
         altKey = false  # TODO
-
-        shiftKey = false  # TODO
 
         controlKey = false  # TODO
 
@@ -341,38 +658,39 @@ class _TOOLKITEVENT:
         QtModifiers = event.modifiers()
         shiftPressed = QtModifiers % 0x2000000
         #
+        # TODO: 16777227 (NUMPAD_5_ALTERNATE, Key.Key_Clear) does not fire an event on ruffle
         # KeyboardModifer.KeypadModifier
         if QtModifiers & 0x20000000:
-            # Key.Key_0, Key.Key_Insert
-            if QtKeycode in {48, 16777222}:
+            # NOTE: Numpad alternates do not have a special keyCode
+            # Key.Key_0
+            if QtKeycode == 48:
                 return Keyboard.NUMPAD_0
-            # Key.Key_1, Key.Key_End
-            if QtKeycode in {49, 16777233}:
+            # Key.Key_1
+            if QtKeycode == 49:
                 return Keyboard.NUMPAD_1
-            # Key.Key_2, Key.Key_Down
-            if QtKeycode in {50, 16777237}:
+            # Key.Key_2
+            if QtKeycode == 50:
                 return Keyboard.NUMPAD_2
-            # Key.Key_3, Key.Key_PageDown
-            if QtKeycode in {51, 16777239}:
+            # Key.Key_3
+            if QtKeycode == 51:
                 return Keyboard.NUMPAD_3
-            # Key.Key_4, Key.Key_Left
-            if QtKeycode in {52, 16777234}:
+            # Key.Key_4
+            if QtKeycode == 52:
                 return Keyboard.NUMPAD_4
-            # Key.Key_5, Key.Key_Clear
-            # TODO: Check darwin, check other keyboards
-            if QtKeycode in {53, 16777227}:
+            # Key.Key_5
+            if QtKeycode == 53:
                 return Keyboard.NUMPAD_5
-            # Key.Key_6, Key.Key_Right
-            if QtKeycode in {54, 16777236}:
+            # Key.Key_6
+            if QtKeycode == 54:
                 return Keyboard.NUMPAD_6
-            # Key.Key_7, Key.Key_Home
-            if QtKeycode in {55, 16777232}:
+            # Key.Key_7
+            if QtKeycode == 55:
                 return Keyboard.NUMPAD_7
-            # Key.Key_8, Key.Key_Up
-            if QtKeycode in {56, 16777235}:
+            # Key.Key_8
+            if QtKeycode == 56:
                 return Keyboard.NUMPAD_8
             # Key.Key_9, Key.Key_PageUp
-            if QtKeycode in {57, 16777238}:
+            if QtKeycode == 57:
                 return Keyboard.NUMPAD_9
             # Key.Key_Asterisk
             if QtKeycode == 42:
@@ -386,8 +704,8 @@ class _TOOLKITEVENT:
             # Key.Key_Minus
             if QtKeycode == 45:
                 return Keyboard.NUMPAD_SUBTRACT
-            # Key.Key_Period, Key.Key_Delete
-            if QtKeycode in {46, 16777223}:
+            # Key.Key_Period
+            if QtKeycode == 46:
                 return Keyboard.NUMPAD_DECIMAL
             # Key.Key_Slash
             if QtKeycode == 47:
@@ -735,9 +1053,12 @@ class _TOOLKITEVENT:
         QtModifiers = event.modifiers()
         isDarwin = as3state.platform == 'Darwin'
 
-        charCode = 0  # TODO
-
         keyCode = _TOOLKITEVENT.QtGetKeyCode(event)
+
+        shiftKey = Boolean(QtModifiers & 33554432)  # KeyboardModifier.ShiftModifier
+
+        # TODO: Using shiftKey isn't always correct
+        charCode = GetCharCode(keyCode, shiftKey)
 
         if False:  # TODO
             keyLocation = KeyLocation.LEFT
@@ -767,8 +1088,6 @@ class _TOOLKITEVENT:
             altKey = false
         else:
             altKey = Boolean(QtModifiers & 134217728)  # KeyboardModifier.AltModifier
-
-        shiftKey = Boolean(QtModifiers & 33554432)  # KeyboardModifier.ShiftModifier
 
         if isDarwin:
             controlKey = Boolean(QtModifiers & 268435456)  # KeyboardModifier.MetaModifier
@@ -921,7 +1240,6 @@ class NativeApplication(EventDispatcher):
 
     @idleThreshold.setter
     def idleThreshold(self, value):
-        # TODO: Type coersion
         value = int(value)
         if value < 5 or value > 86400:
             raise ArgumentError('value must be between 5 and 86400 (inclusive).')
@@ -1025,7 +1343,9 @@ class NativeApplication(EventDispatcher):
     def activate(self, window=null):
         raise NotImplementedError
 
-    def addEventListener(type, listener, useCapture=False, priority=0, useWeakReference=False):
+    def addEventListener(self, type: String, listener: callable,
+                         useCapture: Boolean = false, priority: int = 0,
+                         useWeakReference: Boolean = false):
         raise NotImplementedError
 
     def clear(self):
@@ -1123,11 +1443,72 @@ class NativeDragActions(Object):
 
 
 class NativeDragManager(Object):
-    ...
+    _dragInitiator = null
+
+    @staticproperty
+    def dragInitiator(cls) -> InteractiveObject:
+        return cls._dragInitiator
+
+    @staticproperty
+    def dropAction(cls):
+        return cls._dropAction
+
+    @dropAction.setter
+    def dropAction(cls):
+        cls._dropAction = String(cls)
+
+    @staticproperty
+    def isDragging(cls) -> Boolean:
+        return cls._isDragging
+
+    @staticproperty
+    def isSupported(cls):
+        return true
+
+    @staticmethod
+    def acceptDragDrop(target: InteractiveObject):
+        raise NotImplementedError
+
+    @staticmethod
+    def doDrag(dragInitiator: InteractiveObject, clipboard: Clipboard,
+               dragImage: BitmapData = null, offset: Point = null,
+               allowedActions: NativeDragOptions = null):
+        raise NotImplementedError
+        NativeDragManager._dragInitiator = dragInitiator
 
 
 class NativeDragOptions(Object):
-    ...
+    @property
+    def allowCopy(self):
+        return self._allowCopy
+
+    @allowCopy.setter
+    def allowCopy(self, value):
+        self._allowCopy = Boolean(value)
+
+    @property
+    def allowLink(self):
+        return self._allowLink
+
+    @allowLink.setter
+    def allowLink(self, value):
+        self._allowLink = Boolean(value)
+
+    @property
+    def allowMove(self):
+        return self._allowMove
+
+    @allowMove.setter
+    def allowMove(self, value):
+        self._allowMove = Boolean(value)
+
+    def __init__(self):
+        self.allowCopy = true
+        self.allowLink = true
+        self.allowMove = true
+
+    def toString(self):
+        raise NotImplementedError
 
 
 class NativeProcess(EventDispatcher):
@@ -1221,4 +1602,12 @@ class SystemTrayIcon(InteractiveIcon):
 
 
 class Updater(Object):
-    ...
+    @staticproperty
+    def isSupported(cls):
+        return false
+
+    def __init__(self):
+        raise NotImplementedError
+
+    def update(self, airFile: File, version: String):
+        raise NotImplementedError
