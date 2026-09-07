@@ -26,9 +26,19 @@ else:
         RightButton = 3
 
 
+class _EventKeys:
+    shiftKey = false
+    ctrlKey = false
+    altKey = false
+    controlKey = false
+    commandKey = false
+
+
 class _TOOLKITEVENT:
-    def GetCharCode(keyCode, isShiftPressed):
+    def GetCharCode(keyCode):
         # NOTE: All charCodes are based on the US_QWERTY layout. This is intentional
+        # TODO: Using shiftPressed isn't always correct
+        isShiftPressed = _EventKeys.shiftPressed
 
         if keyCode == Keyboard.BACKSPACE:
             return uint(8)
@@ -342,6 +352,20 @@ class _TOOLKITEVENT:
         # NOTE: Ruffle does the same here for keys with no charCode
         return uint(0)
 
+    def _ConstructKeyboardEvent(type, bubbles, cancelable, charCode, keyCode, keyLocation):
+        return KeyboardEvent(type, bubbles, cancelable, charCode, keyCode,
+                             keyLocation, _EventKeys.ctrlKey,
+                             _EventKeys.altKey, _EventKeys.shiftKey,
+                             _EventKeys.controlKey, _EventKeys.commandKey)
+
+    def _ConstructMouseEvent(type, bubbles, cancelable, localX, localY,
+                             relatedObject, buttonDown, delta, clickCount):
+        return MouseEvent(type, bubbles, cancelable, localX, localY,
+                          relatedObject, _EventKeys.ctrlKey,
+                          _EventKeys.altKey, _EventKeys.shiftKey, buttonDown,
+                          delta, _EventKeys.commandKey, _EventKeys.controlKey,
+                          clickCount)
+
     def TkGetKeyCode(event):
         # NOTE: Can't easily use keycode here because keycodes are
         #       platform specific. Using keysym, while incorrect for keyboards
@@ -611,30 +635,30 @@ class _TOOLKITEVENT:
 
         # Unknown keys get 0
         # TODO: Determine what flash player does here
-        return 0
+        return uint(0)
 
     def TkGetKeyboardEvent(event):
         # TODO
         keyCode = _TOOLKITEVENT.TkGetKeyCode(event)
 
-        shiftKey = false  # TODO
+        _EventKeys.ctrlKey = false  # TODO
 
-        charCode = _TOOLKITEVENT.GetCharCode(keyCode, shiftKey)
+        _EventKeys.altKey = false  # TODO
+
+        _EventKeys.controlKey = false  # TODO
+
+        _EventKeys.commandKey = false  # TODO
+
+        _EventKeys.shiftKey = false  # TODO
+
+        charCode = _TOOLKITEVENT.GetCharCode(keyCode)
 
         keyLocation = KeyLocation.STANDARD  # TODO
 
-        ctrlKey = false  # TODO
-
-        altKey = false  # TODO
-
-        controlKey = false  # TODO
-
-        commandKey = false  # TODO
-
         if event.type == tkinter.EventType.KeyPress:
-            return KeyboardEvent(KeyboardEvent.KEY_DOWN, true, true, charCode, keyCode, keyLocation, ctrlKey, altKey, shiftKey, controlKey, commandKey)
+            return _TOOLKITEVENT._ConstructKeyboardEvent(KeyboardEvent.KEY_DOWN, true, true, charCode, keyCode, keyLocation)
         if event.type == tkinter.EventType.KeyRelease:
-            return KeyboardEvent(KeyboardEvent.KEY_UP, true, false, charCode, keyCode, keyLocation, ctrlKey, altKey, shiftKey, controlKey, commandKey)
+            return _TOOLKITEVENT._ConstructKeyboardEvent(KeyboardEvent.KEY_UP, true, false, charCode, keyCode, keyLocation)
 
     def MouseButtonToTk(name):
         if platform.system() in {'Linux', 'Windows'}:
@@ -653,47 +677,34 @@ class _TOOLKITEVENT:
                 return '<Button-2>'
 
     def TkGetMouseButton(event):
-        if platform.system() in {'Linux', 'Windows'}:
-            if event.num == 1:
-                return MouseEvent.CLICK
-            if event.num == 2:
-                return MouseEvent.MIDDLE_CLICK
-            if event.num == 3:
-                return MouseEvent.RIGHT_CLICK
-        elif platform.system() == 'Darwin':
-            if event.num == 1:
-                return MouseEvent.CLICK
-            if event.num == 2:
-                return MouseEvent.RIGHT_CLICK
-            if event.num == 3:
-                return MouseEvent.MIDDLE_CLICK
+        if event.num == _TkMouse.LeftButton:
+            return MouseEvent.CLICK
+        if event.num == _TkMouse.MiddleButton:
+            return MouseEvent.MIDDLE_CLICK
+        if event.num == _TkMouse.RightButton:
+            return MouseEvent.RIGHT_CLICK
 
     def TkGetMouseEvent(event):
         localX = Number.NaN  # TODO
         localY = Number.NaN  # TODO
         relatedObject = null  # TODO
-        ctrlKey = false  # TODO
-        altKey = false  # TODO
-        shiftKey = false  # TODO
-        buttonDownKey = false  # TODO
+        buttonDown = false  # TODO
         delta = 0  # TODO
-        commandKey = false  # TODO
-        controlKey = false  # TODO
         clickCount = 0  # TODO
         if event.type == tkinter.EventType.ButtonPress:
             if event.num == _TkMouse.LeftButton:
-                MouseEvent(MouseEvent.MOUSE_DOWN, true, false, localX, localY, relatedObject, ctrlKey, altKey, shiftKey, buttonDown, delta, commandKey, controlKey, clickCount)
+                return _TOOLKITEVENT._ConstructMouseEvent(MouseEvent.MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
             if event.num == _TkMouse.MiddleButton:
-                MouseEvent(MouseEvent.MIDDLE_MOUSE_DOWN, true, false, localX, localY, relatedObject, ctrlKey, altKey, shiftKey, buttonDown, delta, commandKey, controlKey, clickCount)
+                return _TOOLKITEVENT._ConstructMouseEvent(MouseEvent.MIDDLE_MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
             if event.num == _TkMouse.RightButton:
-                MouseEvent(MouseEvent.RIGHT_MOUSE_DOWN, true, false, localX, localY, relatedObject, ctrlKey, altKey, shiftKey, buttonDown, delta, commandKey, controlKey, clickCount)
+                return _TOOLKITEVENT._ConstructMouseEvent(MouseEvent.RIGHT_MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
         if event.type == tkinter.EventType.ButtonRelease:
             if event.num == _TkMouse.LeftButton:
-                MouseEvent(MouseEvent.MOUSE_UP, true, false, localX, localY, relatedObject, ctrlKey, altKey, shiftKey, buttonDown, delta, commandKey, controlKey, clickCount)
+                return _TOOLKITEVENT._ConstructMouseEvent(MouseEvent.MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
             if event.num == _TkMouse.MiddleButton:
-                MouseEvent(MouseEvent.MIDDLE_MOUSE_UP, true, false, localX, localY, relatedObject, ctrlKey, altKey, shiftKey, buttonDown, delta, commandKey, controlKey, clickCount)
+                return _TOOLKITEVENT._ConstructMouseEvent(MouseEvent.MIDDLE_MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
             if event.num == _TkMouse.RightButton:
-                MouseEvent(MouseEvent.RIGHT_MOUSE_UP, true, false, localX, localY, relatedObject, ctrlKey, altKey, shiftKey, buttonDown, delta, commandKey, controlKey, clickCount)
+                return _TOOLKITEVENT._ConstructMouseEvent(MouseEvent.RIGHT_MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
 
     def QtGetKeyCode(event):
         # TODO: If fully switching to PyQt, use PyQt6.QtCore.Qt.Key enum
@@ -1101,10 +1112,38 @@ class _TOOLKITEVENT:
 
         keyCode = _TOOLKITEVENT.QtGetKeyCode(event)
 
-        shiftKey = Boolean(QtModifiers & 33554432)  # KeyboardModifier.ShiftModifier
+        if keyCode == 0:
+            # TODO
+            return
 
-        # TODO: Using shiftKey isn't always correct
-        charCode = _TOOLKITEVENT.GetCharCode(keyCode, shiftKey)
+        _EventKeys.shiftKey = Boolean(QtModifiers & 33554432)  # KeyboardModifier.ShiftModifier
+
+        # Darwin: Ctrl or Command, Other: Ctrl
+        if isDarwin:
+            # KeyboardModifier.ControlModifier or KeyboardModifier.MetaModifier
+            _EventKeys.ctrlKey = Boolean(QtModifiers & 67108864) or Boolean(QtModifiers & 268435456)
+        else:
+            # KeyboardModifier.ControlModifier
+            _EventKeys.ctrlKey = Boolean(QtModifiers & 67108864)
+
+        # Not Darwin: Alt
+        if isDarwin:
+            _EventKeys.altKey = false
+        else:
+            _EventKeys.altKey = Boolean(QtModifiers & 134217728)  # KeyboardModifier.AltModifier
+
+        if isDarwin:
+            _EventKeys.controlKey = Boolean(QtModifiers & 268435456)  # KeyboardModifier.MetaModifier
+        else:
+            _EventKeys.controlKey = Boolean(QtModifiers & 67108864)  # KeyboardModifier.ControlModifier
+
+        # Darwin only: Command
+        if isDarwin:
+            _EventKeys.commandKey = Boolean(QtModifiers & 67108864)  # KeyboardModifier.ControlModifier
+        else:
+            _EventKeys.commandKey = false
+
+        charCode = _TOOLKITEVENT.GetCharCode(keyCode)
 
         if False:  # TODO
             keyLocation = KeyLocation.LEFT
@@ -1117,42 +1156,19 @@ class _TOOLKITEVENT:
         else:
             keyLocation = KeyLocation.STANDARD
 
-        if keyCode == 0:
-            # TODO
-            return
-
-        # Darwin: Ctrl or Command, Other: Ctrl
-        if isDarwin:
-            # KeyboardModifier.ControlModifier or KeyboardModifier.MetaModifier
-            ctrlKey = Boolean(QtModifiers & 67108864) or Boolean(QtModifiers & 268435456)
-        else:
-            # KeyboardModifier.ControlModifier
-            ctrlKey = Boolean(QtModifiers & 67108864)
-
-        # Not Darwin: Alt
-        if isDarwin:
-            altKey = false
-        else:
-            altKey = Boolean(QtModifiers & 134217728)  # KeyboardModifier.AltModifier
-
-        if isDarwin:
-            controlKey = Boolean(QtModifiers & 268435456)  # KeyboardModifier.MetaModifier
-        else:
-            controlKey = Boolean(QtModifiers & 67108864)  # KeyboardModifier.ControlModifier
-
-        # Darwin only: Command
-        if isDarwin:
-            commandKey = Boolean(QtModifiers & 67108864)  # KeyboardModifier.ControlModifier
-        else:
-            commandKey = false
-
         if QtEventType == 6:
-            return KeyboardEvent(KeyboardEvent.KEY_DOWN, true, true, charCode, keyCode, keyLocation, ctrlKey, altKey, shiftKey, controlKey, commandKey)
+            return _TOOLKITEVENT._ConstructKeyboardEvent(KeyboardEvent.KEY_DOWN, true, true, charCode, keyCode, keyLocation)
         if QtEventType == 7:
-            return KeyboardEvent(KeyboardEvent.KEY_UP, true, false, charCode, keyCode, keyLocation, ctrlKey, altKey, shiftKey, controlKey, commandKey)
+            return _TOOLKITEVENT._ConstructKeyboardEvent(KeyboardEvent.KEY_UP, true, false, charCode, keyCode, keyLocation)
 
     def QtGetMouseEvent(event):
         raise NotImplementedError
+        localX = Number.NaN  # TODO
+        localY = Number.NaN  # TODO
+        relatedObject = null  # TODO
+        buttonDown = false  # TODO
+        delta = 0  # TODO
+        clickCount = 0  # TODO
 
 
 # Interfaces
