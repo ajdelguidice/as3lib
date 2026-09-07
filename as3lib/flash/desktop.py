@@ -13,6 +13,19 @@ import tkinter
 import platform
 
 
+if platform.system() == 'Darwin':
+    # TODO: Ensure that this is actually correct
+    class _TkMouse:
+        LeftButton = 1
+        MiddleButton = 3
+        RightButton = 2
+else:
+    class _TkMouse:
+        LeftButton = 1
+        MiddleButton = 2
+        RightButton = 3
+
+
 class _TOOLKITEVENT:
     def GetCharCode(keyCode, isShiftPressed):
         # NOTE: All charCodes are based on the US_QWERTY layout. This is intentional
@@ -656,7 +669,31 @@ class _TOOLKITEVENT:
                 return MouseEvent.MIDDLE_CLICK
 
     def TkGetMouseEvent(event):
-        raise NotImplementedError
+        localX = Number.NaN  # TODO
+        localY = Number.NaN  # TODO
+        relatedObject = null  # TODO
+        ctrlKey = false  # TODO
+        altKey = false  # TODO
+        shiftKey = false  # TODO
+        buttonDownKey = false  # TODO
+        delta = 0  # TODO
+        commandKey = false  # TODO
+        controlKey = false  # TODO
+        clickCount = 0  # TODO
+        if event.type == tkinter.EventType.ButtonPress:
+            if event.num == _TkMouse.LeftButton:
+                MouseEvent(MouseEvent.MOUSE_DOWN, true, false, localX, localY, relatedObject, ctrlKey, altKey, shiftKey, buttonDown, delta, commandKey, controlKey, clickCount)
+            if event.num == _TkMouse.MiddleButton:
+                MouseEvent(MouseEvent.MIDDLE_MOUSE_DOWN, true, false, localX, localY, relatedObject, ctrlKey, altKey, shiftKey, buttonDown, delta, commandKey, controlKey, clickCount)
+            if event.num == _TkMouse.RightButton:
+                MouseEvent(MouseEvent.RIGHT_MOUSE_DOWN, true, false, localX, localY, relatedObject, ctrlKey, altKey, shiftKey, buttonDown, delta, commandKey, controlKey, clickCount)
+        if event.type == tkinter.EventType.ButtonRelease:
+            if event.num == _TkMouse.LeftButton:
+                MouseEvent(MouseEvent.MOUSE_UP, true, false, localX, localY, relatedObject, ctrlKey, altKey, shiftKey, buttonDown, delta, commandKey, controlKey, clickCount)
+            if event.num == _TkMouse.MiddleButton:
+                MouseEvent(MouseEvent.MIDDLE_MOUSE_UP, true, false, localX, localY, relatedObject, ctrlKey, altKey, shiftKey, buttonDown, delta, commandKey, controlKey, clickCount)
+            if event.num == _TkMouse.RightButton:
+                MouseEvent(MouseEvent.RIGHT_MOUSE_UP, true, false, localX, localY, relatedObject, ctrlKey, altKey, shiftKey, buttonDown, delta, commandKey, controlKey, clickCount)
 
     def QtGetKeyCode(event):
         # TODO: If fully switching to PyQt, use PyQt6.QtCore.Qt.Key enum
