@@ -8,7 +8,6 @@ A partial implementation of ActionScript 3 and the adobe flash api in python. Th
 - Some stuff will be impossible to implement in python because <a href="https://docs.python.org/3/glossary.html#term-global-interpreter-lock">python is a fish</a>.
 - Undocumented things can not be implemented unless I am informed about them.
 - Versions of this library before 6 are broken on windows.
-- Use of multiple displays has not been tested yet.
 - interface_tk is a testing module, it does not function like actionscript and is only there to work things out. Do not expect consistency between versions and do not expect it to be kept around.
 
 ## Requirements
@@ -18,9 +17,6 @@ A partial implementation of ActionScript 3 and the adobe flash api in python. Th
 > <br><a href="https://pypi.org/project/tkhtmlview">tkhtmlview</a>
 > <br><a href="https://pypi.org/project/tomli/">tomli</a> (python < 3.11)
 > <br><a href="https://pypi.org/project/as3lib-miniAMF/">as3lib-miniAMF</a>
-
-Windows specific<br>
-> PyLaucher
 
 ## Config Files
 
