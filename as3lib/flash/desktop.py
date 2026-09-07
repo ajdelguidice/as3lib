@@ -597,7 +597,7 @@ class _TOOLKITEVENT:
 
         shiftKey = false  # TODO
 
-        charCode = GetCharCode(keyCode, shiftKey)
+        charCode = _TOOLKITEVENT.GetCharCode(keyCode, shiftKey)
 
         keyLocation = KeyLocation.STANDARD  # TODO
 
@@ -1058,7 +1058,7 @@ class _TOOLKITEVENT:
         shiftKey = Boolean(QtModifiers & 33554432)  # KeyboardModifier.ShiftModifier
 
         # TODO: Using shiftKey isn't always correct
-        charCode = GetCharCode(keyCode, shiftKey)
+        charCode = _TOOLKITEVENT.GetCharCode(keyCode, shiftKey)
 
         if False:  # TODO
             keyLocation = KeyLocation.LEFT
