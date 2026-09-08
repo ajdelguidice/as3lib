@@ -1,5 +1,6 @@
 # Temporary interface to help figure things out. A bit slow when too many things are defined.
 from as3lib import as3state, Error, isXMLName
+from functools import partial
 from io import BytesIO
 import PIL.Image
 import tkinter
@@ -161,7 +162,7 @@ class itkBaseWidget:
 
 class itkFrame(itkBaseWidget, tkinter.Frame):
     def __init__(self, master=None, **kwargs):
-        super().__init__(tkinter.Frame, master, **kwargs)
+        itkBaseWidget.__init__(self, tkinter.Frame, master, **kwargs)
 
     def updateBackground(self):
         self['bg'] = self._bg
@@ -174,7 +175,7 @@ class itkFrame(itkBaseWidget, tkinter.Frame):
 
 class itkLabel(itkBaseWidget, tkinter.Label):
     def __init__(self, master=None, **kwargs):
-        super().__init__(tkinter.Label, master, **kwargs)
+        itkBaseWidget.__init__(self, tkinter.Label, master, **kwargs)
 
     @property
     def text(self):
@@ -196,7 +197,7 @@ class itknwhLabel(itkLabel):
 
 class itkButton(itkBaseWidget, tkinter.Button):
     def __init__(self, master=None, **kwargs):
-        super().__init__(tkinter.Button, master, **kwargs)
+        itkBaseWidget.__init__(self, tkinter.Button, master, **kwargs)
 
     @property
     def text(self):
@@ -216,7 +217,7 @@ class itkHTMLScrolledText(itkBaseWidget, tkhtmlview.HTMLScrolledText):
         border = kwargs.pop('border', False)
         self._bold = False
         self._textCache = ''
-        super().__init__(tkhtmlview.HTMLScrolledText, master, **kwargs)
+        itkBaseWidget.__init__(self, tkhtmlview.HTMLScrolledText, master, **kwargs)
         self.border = border
         self.text = text
 
@@ -309,7 +310,7 @@ class itkHTMLScrolledText(itkBaseWidget, tkhtmlview.HTMLScrolledText):
 class itkEntry(itkBaseWidget, tkinter.Entry):
     def __init__(self, master=None, **kwargs):
         self._text = kwargs.pop('textvariable', tkinter.StringVar())
-        super().__init__(tkinter.Entry, master, textvariable=self._text, **kwargs)
+        itkBaseWidget.__init__(self, tkinter.Entry, master, textvariable=self._text, **kwargs)
 
     def updateBackground(self):
         self['insertbackground'] = self._bg
@@ -326,7 +327,7 @@ class itkEntry(itkBaseWidget, tkinter.Entry):
 
 class itkNotebook(itkBaseWidget, Notebook):
     def __init__(self, master=None, **kwargs):
-        super().__init__(Notebook, master, **kwargs)
+        itkBaseWidget.__init__(self, Notebook, master, **kwargs)
 
     def update(self):
         if None in {self._x, self._y, self._width, self._height}:
@@ -432,7 +433,7 @@ class itkScrolledListBox(itkBaseWidget, ScrolledListbox):
     def __init__(self, master=None, **kwargs):
         self._sbscaling = kwargs.pop('sbscaling', True)
         self._sbwidth = kwargs.pop('sbwidth', 12)
-        super().__init__(ScrolledListbox, master, **kwargs)
+        itkBaseWidget.__init__(self, ScrolledListbox, master, **kwargs)
 
     def update(self):
         nm = self._window.mult
@@ -481,7 +482,7 @@ class _ComboLabelWithRadioButtons(tkinter.Label):
 class ComboLabelWithRadioButtons(itkBaseWidget, tkinter.Label):
     def __init__(self, master=None, **kwargs):
         # TODO: Add a Label widget for every radiobutton because radiobutton.foreground also changes the button colour
-        super().__init__(_ComboLabelWithRadioButtons, master, **kwargs)
+        itkBaseWidget.__init__(self, _ComboLabelWithRadioButtons, master, **kwargs)
 
     def updateText(self):
         temp = (self._font, round(self._fontSize * self._window.mult), self._fontStyle)
@@ -527,7 +528,7 @@ class CheckboxWithLabel(itkBaseWidget, tkinter.Label):
         self.frame = tkinter.Frame(master)
         self._cbvar = tkinter.BooleanVar()
         self.cb = tkinter.Checkbutton(self.frame, variable=self._cbvar)
-        super().__init__(tkinter.Label, self.frame, **kwargs)
+        itkBaseWidget.__init__(self, tkinter.Label, self.frame, **kwargs)
         self['anchor'] = 'w'  # Right align text
 
     def update(self):
@@ -570,7 +571,7 @@ class CheckboxWithEntry(itkBaseWidget, tkinter.Entry):
         self.l1 = tkinter.Label(self.frame, text=kwargs.pop('text', ''), anchor='w')
         self.l2 = tkinter.Label(self.frame, anchor='w')
         self._entrytextwidth, self.l2['text'] = kwargs.pop('entrytext', (0, ''))
-        super().__init__(tkinter.Entry, self.frame, textvariable=self._entryvar, **kwargs)
+        itkBaseWidget.__init__(self, tkinter.Entry, self.frame, textvariable=self._entryvar, **kwargs)
         self['state'] = 'disabled'
 
     def update(self):
@@ -645,7 +646,7 @@ class CheckboxWithCombobox(itkBaseWidget, Combobox):
         self.l2 = tkinter.Label(self.frame, anchor='w')
         self._readonly = kwargs.pop('readonly', True)
         self._entrytextwidth, self.l2['text'] = kwargs.pop('entrytext', (0, ''))
-        super().__init__(Combobox, self.frame, **kwargs)
+        itkBaseWidget.__init__(self, Combobox, self.frame, **kwargs)
         self.checkCB()
 
     def update(self):
@@ -722,7 +723,7 @@ class FileEntryBox(itkBaseWidget, tkinter.Entry):
         self.l2 = tkinter.Label(self.frame, anchor='w')
         self._entrytextwidth, self.l2['text'] = kwargs.pop('entrytext', (0, ''))
         self.filebutton = tkinter.Button(self.frame, command=self.selectfile)
-        super().__init__(tkinter.Entry, self.frame, textvariable=self._entryvar, **kwargs)
+        itkBaseWidget.__init__(self, tkinter.Entry, self.frame, textvariable=self._entryvar, **kwargs)
 
     def update(self):
         nm = self._window.mult
@@ -781,7 +782,7 @@ class ComboEntryBox(itkBaseWidget, tkinter.Button):
             raise Error(f'[as3lib.interface_tk] ComboEntryBox; rows must be greater than or equal to 1, got {self._rows}')
         self.labels = [tkinter.Label(self.frame, text=text[i], anchor='w') for i in range(self._rows)]
         self.entries = [tkinter.Entry(self.frame) for i in range(self._rows)]
-        super().__init__(tkinter.Button, self.frame, text=self._buttontext, **kwargs)
+        itkBaseWidget.__init__(self, tkinter.Button, self.frame, text=self._buttontext, **kwargs)
 
     def update(self):
         nm = self._window.mult
@@ -829,6 +830,7 @@ class itkDisplay(itkFrame):
 
 class itkImage:
     __slots__ = ('_data', 'img', '_size')
+
     def __init__(self, data, size):
         self._data = BytesIO(data)
         self.img = ''
@@ -847,6 +849,7 @@ class itkImage:
 
 class itkBlankImage:
     __slots__ = 'img'
+
     def __init__(self):
         self.img = ''
 
@@ -941,7 +944,6 @@ class itkWindow(tkinter.Toplevel):
 
     def __init__(self, **kwargs):
         # TODO: Set max/min size
-        as3state.nativeApplication._guiInit()
         self._id = next(_windowID)
         self._isMain = kwargs.pop('main', False)
         self._startwidth = kwargs.pop('defaultWidth', kwargs.pop('width'))
@@ -960,7 +962,7 @@ class itkWindow(tkinter.Toplevel):
         self._mult = 1
         self.geometry(f'{self._startwidth}x{self._startheight}')
         self.title(self._title)
-        #self.maxsize(<width>, <height>)
+        # self.maxsize(<width>, <height>)
         self.bind('<Configure>', self.doResize)
         self.bind('<Escape>', self.outfullscreen)
         self.icon = ico
@@ -982,7 +984,7 @@ class itkWindow(tkinter.Toplevel):
                 self.menubar['root'] = tkinter.Menu(self, bd=1)
                 self.config(menu=self.menubar['root'])
         self._children['display'] = itkDisplay(self, itkWindow=self, background=self._color)
-        self._children['display'].update()
+        self._children['display'].resize()
         as3state.nativeApplication._addWindow(self._id, self)
         self._isOpen = True
 
