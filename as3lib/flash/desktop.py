@@ -7,7 +7,7 @@ from as3lib.flash.events import (Event, EventDispatcher, InvokeEvent,
 from as3lib.flash.filesystem import File
 from as3lib.flash.geom import Point
 from as3lib.flash.ui import Keyboard, KeyLocation
-from as3lib.helpers import staticproperty
+from as3lib.helpers import printOnce, staticproperty
 import sys
 import tkinter  # TODO: Move to tk toolkit check once event conversion is moved there
 import platform
@@ -62,6 +62,7 @@ if as3state.toolkit == 'Tk':
             self._close()
 
 elif as3state.toolkit == 'Qt':
+    printOnce('Warning: The PyQt6 backend is considered experimental and is not yet at feature parity with the Tk/Tcl backend.')
     from PyQt6.QtWidgets import QApplication, QLabel, QPushButton, QWidget
     from PyQt6.QtGui import QFont
     from PyQt6.QtCore import Qt as QtEnums
@@ -93,7 +94,7 @@ elif as3state.toolkit == 'Qt':
             self.message = QLabel(self)
             self.message.setGeometry(5, 5, 340, 110)
             self.message.setText(f'as3lib version: {as3state.__version__}\nReported flash version: {as3state.flashVersion}\nDebug mode: {as3state.as3DebugEnable}')
-            self.message.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
+            self.message.setAlignment(QtEnums.AlignmentFlag.AlignLeft | QtEnums.AlignmentFlag.AlignTop)
             self.message.setFont(QFont('default', 10))
 
             self.okbutton = QPushButton(self)
@@ -104,7 +105,7 @@ elif as3state.toolkit == 'Qt':
         def open(self, *e):
             if self.isOpen:
                 # TODO
-                #self.toplevel.lift()
+                # self.toplevel.lift()
                 return
 
             self.show()
@@ -424,7 +425,6 @@ class _TOOLKITEVENT:
         # MASTER_SHELL = uint(0x0100001E)
         # SEARCH = uint(0x0100001F)
         # PLAY_PAUSE = uint(0x01000020)
-
 
         # SHIFT
         # CONTROL
