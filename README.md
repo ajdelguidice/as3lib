@@ -13,7 +13,7 @@ import as3lib
 if __name__ == '__main__':
     as3lib.Main()
 ```
-Doing this will call the scrip's entry point (EX: a script with name "example.py" has an entry point of "example") and start the GUI event loop if the application needs it.
+Doing this will call the script's entry point (EX: a script with name "example.py" has an entry point of "example") and start the GUI event loop if the application needs it.
 
 Multi-file applications, and applications which have a similar structure to flash applications are not yet handled.
 
@@ -27,8 +27,7 @@ Multi-file applications, and applications which have a similar structure to flas
 
 ## Requirements
 
-> <a href="https://pypi.org/project/numpy">numpy</a>
-> <br><a href="https://pypi.org/project/Pillow">Pillow</a>
+> <a href="https://pypi.org/project/Pillow">Pillow</a>
 > <br><a href="https://pypi.org/project/tkhtmlview">tkhtmlview</a>
 > <br><a href="https://pypi.org/project/tomli/">tomli</a> (python < 3.11)
 > <br><a href="https://pypi.org/project/as3lib-miniAMF/">as3lib-miniAMF</a>

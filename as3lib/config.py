@@ -8,9 +8,6 @@ from pathlib import Path
 
 def _dependencyCheck():
     hasDeps = True
-    if find_spec('numpy') is None:  # https://pypi.org/project/numpy
-        as3state.initerror.append('Dependencies/Python: "numpy" not found')
-        hasDeps = False
     if find_spec('PIL') is None:  # https://pypi.org/project/Pillow
         as3state.initerror.append('Dependencies/Python: "Pillow" not found')
         hasDeps = False
