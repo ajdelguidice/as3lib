@@ -1255,7 +1255,6 @@ class NativeWindow(EventDispatcher):
             initOptions = NativeWindowInitOptions()
         if not isinstance(initOptions, NativeWindowInitOptions):
             raise IllegalOperationError()
-        as3state.nativeApplication._guiInit()
         self._windowObject = tkinter.Toplevel()
         self.minimize()
         self._winNum = next(_windowNameGenerator)
