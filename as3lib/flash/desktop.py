@@ -1510,10 +1510,6 @@ class NativeApplication(EventDispatcher):
     def setAsDefaultApplication(self, extension):
         raise NotImplementedError
 
-    def _guiInit(self):
-        # TODO: Remove function
-        pass
-
     def _invokeApplication(self):
         # TODO: do this when application starts
         self.dispatchEvent(InvokeEvent(Event.INVOKE, false, false, File(as3state.appdatadirectory), sys.argv, InvokeEventReason.STANDARD))
