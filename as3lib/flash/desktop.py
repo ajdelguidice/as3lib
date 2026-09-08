@@ -9,10 +9,84 @@ from as3lib.flash.geom import Point
 from as3lib.flash.ui import Keyboard, KeyLocation
 from as3lib.helpers import staticproperty
 import sys
-import tkinter
+import tkinter  # TODO: Move to tk toolkit check once event conversion is moved there
 import platform
 
 
+if as3state.toolkit == 'Tk':
+    class _ToolkitApplication(tkinter.Tk):
+        def __init__(self):
+            super().__init__()
+            self.withdraw()
+            # self.bind_all('<KeyPress>', self._temp_handle_keys)
+
+        def beginEventLoop(self):
+            self.mainloop()
+
+        def endEventLoop(self):
+            self.destroy()
+
+        def _temp_handle_keys(self, event):
+            print(_TOOLKITEVENT.TkGetKeyCode(event))
+
+    class _as3lib_AboutWindow:
+        @property
+        def isOpen(self):
+            return self._isOpen
+
+        def __init__(self):
+            self._isOpen = False
+
+        def open(self, *e):
+            if self._isOpen:
+                self.toplevel.lift()
+                return
+
+            self.toplevel = tkinter.Toplevel()
+            self.toplevel.geometry('350x155')
+            self.toplevel.resizable(False, False)
+            self.toplevel.transient(as3state.nativeApplication._toolkitApplication)
+            self.toplevel.bind('<Destroy>', self._close)
+            self.label = tkinter.Label(self.toplevel, font=('TkTextFont', 9), anchor='w', justify='left', text=f'as3lib version: {as3state.__version__}\nReported flash version: {as3state.flashVersion}\nDebug mode: {as3state.as3DebugEnable}')
+            self.label.place(x=7, y=9, anchor='nw')
+            self.okButton = tkinter.Button(self.toplevel, text='OK', command=self.close)
+            self.okButton.place(x=299, y=115, width=29, height=29, anchor='nw')
+            self._isOpen = True
+
+        def _close(self, *e):
+            self._isOpen = False
+
+        def close(self, *e):
+            if self._isOpen:
+                self.toplevel.destroy()
+            self._close()
+
+elif as3state.toolkit == 'Qt':
+    from PyQt6.QtWidgets import QApplication
+    # from PyQt6.QtCore import Qt as QtEnums
+    # Key = QtEnums.Key
+    # KeyboardModifier = QtEnums.KeyboardModifier
+
+    class _ToolkitApplication(QApplication):
+        # NOTE: No special __init__ function because it doesn't create a
+        #       window
+        # NOTE: Investigate QApplication.closeAllWindows()
+        def beginEventLoop(self):
+            self.exec()
+
+        def endEventLoop(self):
+            # NOTE: Exit returns a status code
+            self.exit()
+
+    class _as3lib_AboutWindow:
+        ...
+
+else:
+    raise NotImplementedError(f'Toolkit {as3state.toolkit}')
+
+
+# TODO: Move all of the event conversion functions into their respective
+#       _ToolkitApplication class once event handling works properly
 if platform.system() == 'Darwin':
     # TODO: Ensure that this is actually correct
     class _TkMouse:
@@ -1218,39 +1292,6 @@ class InvokeEventReason(Object):
     STANDARD = String('standard')
 
 
-class _as3lib_AboutWindow:
-    @property
-    def isOpen(self):
-        return self._isOpen
-
-    def __init__(self):
-        self._isOpen = False
-
-    def open(self, *e):
-        if self._isOpen:
-            self.toplevel.lift()
-            return
-
-        self.toplevel = tkinter.Toplevel()
-        self.toplevel.geometry('350x155')
-        self.toplevel.resizable(False, False)
-        self.toplevel.transient(as3state.nativeApplication._toolkitApplication)
-        self.toplevel.bind('<Destroy>', self._close)
-        self.label = tkinter.Label(self.toplevel, font=('TkTextFont', 9), anchor='w', justify='left', text=f'as3lib version: {as3state.__version__}\nReported flash version: {as3state.flashVersion}\nDebug mode: {as3state.as3DebugEnable}')
-        self.label.place(x=7, y=9, anchor='nw')
-        self.okButton = tkinter.Button(self.toplevel, text='OK', command=self.close)
-        self.okButton.place(x=299, y=115, width=29, height=29, anchor='nw')
-        self._isOpen = True
-
-    def _close(self, *e):
-        self._isOpen = False
-
-    def close(self, *e):
-        if self._isOpen:
-            self.toplevel.destroy()
-        self._close()
-
-
 class NativeApplication(EventDispatcher):
     # TODO: Event.ACTIVATE
     # TODO: Event.EXITING
@@ -1400,7 +1441,7 @@ class NativeApplication(EventDispatcher):
 
         self._timeSinceUserInput = int(0)
 
-        self._toolkitApplication = None
+        self._toolkitApplication = _ToolkitApplication()
         self._aboutwindow = _as3lib_AboutWindow()
 
     def activate(self, window=null):
@@ -1444,7 +1485,7 @@ class NativeApplication(EventDispatcher):
             for i in self._openedWindows.copy().values():
                 i.close()
 
-        self._toolkitApplication.destroy()
+        self._toolkitApplication.endEventLoop()
         sys.exit(int(errorCode))
 
     def getDefaultApplication(self, extension):
@@ -1469,16 +1510,9 @@ class NativeApplication(EventDispatcher):
     def setAsDefaultApplication(self, extension):
         raise NotImplementedError
 
-    def _temp_handle_keys(self, event):
-        print(_TOOLKITEVENT.TkGetKeyCode(event))
-
     def _guiInit(self):
-        # INTERNAL: Creates the base gui object if it does not yet exist.
-        #           ex: tkinter.Tk, QApplication
-        if not self._toolkitApplication:
-            self._toolkitApplication = tkinter.Tk()
-            self._toolkitApplication.withdraw()
-            # self._toolkitApplication.bind_all('<KeyPress>', self._temp_handle_keys)
+        # TODO: Remove function
+        pass
 
     def _invokeApplication(self):
         # TODO: do this when application starts
