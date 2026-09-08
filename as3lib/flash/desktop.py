@@ -38,7 +38,7 @@ if as3state.toolkit == 'Tk':
             self._isOpen = False
 
         def open(self, *e):
-            if self._isOpen:
+            if self.isOpen:
                 self.toplevel.lift()
                 return
 
@@ -62,15 +62,15 @@ if as3state.toolkit == 'Tk':
             self._close()
 
 elif as3state.toolkit == 'Qt':
-    from PyQt6.QtWidgets import QApplication
-    # from PyQt6.QtCore import Qt as QtEnums
-    # Key = QtEnums.Key
-    # KeyboardModifier = QtEnums.KeyboardModifier
+    from PyQt6.QtWidgets import QApplication, QLabel, QPushButton, QWidget
+    from PyQt6.QtGui import QFont
+    from PyQt6.QtCore import Qt as QtEnums
 
     class _ToolkitApplication(QApplication):
-        # NOTE: No special __init__ function because it doesn't create a
-        #       window
         # NOTE: Investigate QApplication.closeAllWindows()
+        def __init__(self):
+            super().__init__([])
+
         def beginEventLoop(self):
             self.exec()
 
@@ -78,11 +78,42 @@ elif as3state.toolkit == 'Qt':
             # NOTE: Exit returns a status code
             self.exit()
 
-    class _as3lib_AboutWindow:
-        ...
+    class _as3lib_AboutWindow(QWidget):
+        @property
+        def isOpen(self):
+            return self.isVisible()
+
+        def __init__(self):
+            # TODO: investigate QStyle
+            super().__init__()
+
+            self.setFixedSize(350, 155)
+            self.setWindowTitle('About as3lib')
+
+            self.message = QLabel(self)
+            self.message.setGeometry(5, 5, 340, 110)
+            self.message.setText(f'as3lib version: {as3state.__version__}\nReported flash version: {as3state.flashVersion}\nDebug mode: {as3state.as3DebugEnable}')
+            self.message.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
+            self.message.setFont(QFont('default', 10))
+
+            self.okbutton = QPushButton(self)
+            self.okbutton.setGeometry(299, 115, 29, 29)
+            self.okbutton.setText('Ok')
+            # TODO: Bind click to self.close
+
+        def open(self, *e):
+            if self.isOpen:
+                # TODO
+                #self.toplevel.lift()
+                return
+
+            self.show()
+
+        def close(self):
+            QWidget.hide(self)
 
 else:
-    raise NotImplementedError(f'Toolkit {as3state.toolkit}')
+    raise NotImplementedError(f'Toolkit "{as3state.toolkit}"')
 
 
 # TODO: Move all of the event conversion functions into their respective
@@ -1435,8 +1466,8 @@ class NativeApplication(EventDispatcher):
         self._execInBackground = false
         self._idleThreshold = int(300)
 
-        # Using a dictionary is fine here because the public property is
-        # readonly
+        # NOTE: Using a dictionary is fine here because the public property is
+        #       readonly
         self._openedWindows = {}
 
         self._timeSinceUserInput = int(0)
