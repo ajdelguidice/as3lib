@@ -9,127 +9,7 @@ from as3lib.flash.geom import Point
 from as3lib.flash.ui import Keyboard, KeyLocation
 from as3lib.helpers import printOnce, staticproperty
 import sys
-import tkinter  # TODO: Move to tk toolkit check once event conversion is moved there
 import platform
-
-
-if as3state.toolkit == 'Tk':
-    class _ToolkitApplication(tkinter.Tk):
-        def __init__(self):
-            super().__init__()
-            self.withdraw()
-            # self.bind_all('<KeyPress>', self._temp_handle_keys)
-
-        def beginEventLoop(self):
-            self.mainloop()
-
-        def endEventLoop(self):
-            self.destroy()
-
-        def _temp_handle_keys(self, event):
-            print(_TOOLKITEVENT.TkGetKeyCode(event))
-
-    class _as3lib_AboutWindow:
-        @property
-        def isOpen(self):
-            return self._isOpen
-
-        def __init__(self):
-            self._isOpen = False
-
-        def open(self, *e):
-            if self.isOpen:
-                self.toplevel.lift()
-                return
-
-            self.toplevel = tkinter.Toplevel()
-            self.toplevel.geometry('350x155')
-            self.toplevel.resizable(False, False)
-            self.toplevel.transient(as3state.nativeApplication._toolkitApplication)
-            self.toplevel.bind('<Destroy>', self._close)
-            self.label = tkinter.Label(self.toplevel, font=('TkTextFont', 9), anchor='w', justify='left', text=f'as3lib version: {as3state.__version__}\nReported flash version: {as3state.flashVersion}\nDebug mode: {as3state.as3DebugEnable}')
-            self.label.place(x=7, y=9, anchor='nw')
-            self.okButton = tkinter.Button(self.toplevel, text='OK', command=self.close)
-            self.okButton.place(x=299, y=115, width=29, height=29, anchor='nw')
-            self._isOpen = True
-
-        def _close(self, *e):
-            self._isOpen = False
-
-        def close(self, *e):
-            if self._isOpen:
-                self.toplevel.destroy()
-            self._close()
-
-elif as3state.toolkit == 'Qt':
-    printOnce('Warning: The PyQt6 backend is considered experimental and is not yet at feature parity with the Tk/Tcl backend.')
-    from PyQt6.QtWidgets import QApplication, QLabel, QPushButton, QWidget
-    from PyQt6.QtGui import QFont
-    from PyQt6.QtCore import Qt as QtEnums
-
-    class _ToolkitApplication(QApplication):
-        # NOTE: Investigate QApplication.closeAllWindows()
-        def __init__(self):
-            super().__init__([])
-
-        def beginEventLoop(self):
-            self.exec()
-
-        def endEventLoop(self):
-            # NOTE: Exit returns a status code
-            self.exit()
-
-    class _as3lib_AboutWindow(QWidget):
-        @property
-        def isOpen(self):
-            return self.isVisible()
-
-        def __init__(self):
-            # TODO: investigate QStyle
-            super().__init__()
-
-            self.setFixedSize(350, 155)
-            self.setWindowTitle('About as3lib')
-
-            self.message = QLabel(self)
-            self.message.setGeometry(5, 5, 340, 110)
-            self.message.setText(f'as3lib version: {as3state.__version__}\nReported flash version: {as3state.flashVersion}\nDebug mode: {as3state.as3DebugEnable}')
-            self.message.setAlignment(QtEnums.AlignmentFlag.AlignLeft | QtEnums.AlignmentFlag.AlignTop)
-            self.message.setFont(QFont('default', 10))
-
-            self.okbutton = QPushButton(self)
-            self.okbutton.setGeometry(299, 115, 29, 29)
-            self.okbutton.setText('Ok')
-            # TODO: Bind click to self.close
-
-        def open(self, *e):
-            if self.isOpen:
-                # TODO
-                # self.toplevel.lift()
-                return
-
-            self.show()
-
-        def close(self):
-            QWidget.hide(self)
-
-else:
-    raise NotImplementedError(f'Toolkit "{as3state.toolkit}"')
-
-
-# TODO: Move all of the event conversion functions into their respective
-#       _ToolkitApplication class once event handling works properly
-if platform.system() == 'Darwin':
-    # TODO: Ensure that this is actually correct
-    class _TkMouse:
-        LeftButton = 1
-        MiddleButton = 3
-        RightButton = 2
-else:
-    class _TkMouse:
-        LeftButton = 1
-        MiddleButton = 2
-        RightButton = 3
 
 
 class _EventKeys:
@@ -140,7 +20,7 @@ class _EventKeys:
     commandKey = false
 
 
-class _TOOLKITEVENT:
+class _EventHelpers:
     def GetCharCode(keyCode):
         # NOTE: All charCodes are based on the US_QWERTY layout. This is intentional
         # TODO: Using shiftPressed isn't always correct
@@ -471,810 +351,796 @@ class _TOOLKITEVENT:
                           delta, _EventKeys.commandKey, _EventKeys.controlKey,
                           clickCount)
 
-    def TkGetKeyCode(event):
-        # NOTE: Can't easily use keycode here because keycodes are
-        #       platform specific. Using keysym, while incorrect for keyboards
-        #       that aren't US_QWERTY, is still better than having a different
-        #       conversion for each platform.
-        # TODO: Make this work on all keyboard types. This will be a lot
-        #       easier once tk is no longer used
-        keysym_num = event.keysym_num
-        if keysym_num == 65288:
-            return Keyboard.BACKSPACE
-        if keysym_num == 65289:
-            return Keyboard.TAB
 
-        if keysym_num == 65293:
-            return Keyboard.ENTER
-        if False:  # TODO
-            return Keyboard.COMMAND
-        if keysym_num in {65505, 65506}:
-            return Keyboard.SHIFT
-        if keysym_num in {65507, 65508}:
-            return Keyboard.CONTROL
-        if keysym_num in {65513, 65514}:
-            return Keyboard.ALTERNATE
+if as3state.toolkit == 'Tk':
+    import tkinter
 
-        if keysym_num == 65509:
-            return Keyboard.CAPS_LOCK
-        if False:  # TODO
-            return Keyboard.NUMPAD
+    if platform.system() == 'Darwin':
+        # TODO: Ensure that this is actually correct
+        class _TkMouse:
+            LeftButton = 1
+            MiddleButton = 3
+            RightButton = 2
+    else:
+        class _TkMouse:
+            LeftButton = 1
+            MiddleButton = 2
+            RightButton = 3
 
-        if keysym_num == 65307:
-            return Keyboard.ESCAPE
-        if keysym_num == 32:
-            return Keyboard.SPACE
-        # PageUp or Numpad_PageUp
-        if keysym_num in {65365, 65434}:
-            return Keyboard.PAGE_UP
-        # PageDown or Numpad_PageDown
-        if keysym_num in {65366, 65435}:
-            return Keyboard.PAGE_DOWN
-        # End or Numpad_End
-        if keysym_num in {65367, 65436}:
-            return Keyboard.END
-        # Home or Numpad_Home
-        if keysym_num in {65360, 65429}:
-            return Keyboard.HOME
-        # Left or Numpad_Left
-        if keysym_num in {65361, 65430}:
-            return Keyboard.LEFT
-        # Up or Numpad_Up
-        if keysym_num in {65362, 65431}:
-            return Keyboard.UP
-        # Right or Numpad_Right
-        if keysym_num in {65363, 65432}:
-            return Keyboard.RIGHT
-        # Down or Numpad_Down
-        if keysym_num in {65364, 65433}:
-            return Keyboard.DOWN
+    class _ToolkitEvent:
+        def GetKeyCode(event):
+            # NOTE: Can't easily use keycode here because keycodes are
+            #       platform specific. Using keysym, while incorrect for keyboards
+            #       that aren't US_QWERTY, is still better than having a different
+            #       conversion for each platform.
+            # TODO: Make this work on all keyboard types. This will be a lot
+            #       easier once tk is no longer used
+            keysym_num = event.keysym_num
+            if keysym_num == 65288:
+                return Keyboard.BACKSPACE
+            if keysym_num == 65289:
+                return Keyboard.TAB
 
-        # Insert or Numpad_Insert
-        if keysym_num in {65379, 65438}:
-            return Keyboard.INSERT
-        # Delete or Numpad_Delete
-        if keysym_num in {65535, 65439}:
-            return Keyboard.DELETE
+            if keysym_num == 65293:
+                return Keyboard.ENTER
+            if False:  # TODO
+                return Keyboard.COMMAND
+            if keysym_num in {65505, 65506}:
+                return Keyboard.SHIFT
+            if keysym_num in {65507, 65508}:
+                return Keyboard.CONTROL
+            if keysym_num in {65513, 65514}:
+                return Keyboard.ALTERNATE
 
-        if keysym_num in {41, 48}:  # ), 0
-            return Keyboard.NUMBER_0
-        if keysym_num in {33, 49}:  # !, 1
-            return Keyboard.NUMBER_1
-        if keysym_num in {64, 50}:  # @, 2
-            return Keyboard.NUMBER_2
-        if keysym_num in {35, 51}:  # #, 3
-            return Keyboard.NUMBER_3
-        if keysym_num in {36, 52}:  # $, 4
-            return Keyboard.NUMBER_4
-        if keysym_num in {37, 53}:  # %, 5
-            return Keyboard.NUMBER_5
-        if keysym_num in {94, 54}:  # ^, 6
-            return Keyboard.NUMBER_6
-        if keysym_num in {38, 55}:  # &, 7
-            return Keyboard.NUMBER_7
-        if keysym_num in {42, 56}:  # *, 8
-            return Keyboard.NUMBER_8
-        if keysym_num in {40, 57}:  # (, 9
-            return Keyboard.NUMBER_9
+            if keysym_num == 65509:
+                return Keyboard.CAPS_LOCK
+            if False:  # TODO
+                return Keyboard.NUMPAD
 
-        if keysym_num in {65, 97}:
-            return Keyboard.A
-        if keysym_num in {66, 98}:
-            return Keyboard.B
-        if keysym_num in {67, 99}:
-            return Keyboard.C
-        if keysym_num in {68, 100}:
-            return Keyboard.D
-        if keysym_num in {69, 101}:
-            return Keyboard.E
-        if keysym_num in {70, 102}:
-            return Keyboard.F
-        if keysym_num in {71, 103}:
-            return Keyboard.G
-        if keysym_num in {72, 104}:
-            return Keyboard.H
-        if keysym_num in {73, 105}:
-            return Keyboard.I
-        if keysym_num in {74, 106}:
-            return Keyboard.J
-        if keysym_num in {75, 107}:
-            return Keyboard.K
-        if keysym_num in {76, 108}:
-            return Keyboard.L
-        if keysym_num in {77, 109}:
-            return Keyboard.M
-        if keysym_num in {78, 110}:
-            return Keyboard.N
-        if keysym_num in {79, 111}:
-            return Keyboard.O
-        if keysym_num in {80, 112}:
-            return Keyboard.P
-        if keysym_num in {81, 113}:
-            return Keyboard.Q
-        if keysym_num in {82, 114}:
-            return Keyboard.R
-        if keysym_num in {83, 115}:
-            return Keyboard.S
-        if keysym_num in {84, 116}:
-            return Keyboard.T
-        if keysym_num in {85, 117}:
-            return Keyboard.U
-        if keysym_num in {86, 118}:
-            return Keyboard.V
-        if keysym_num in {87, 119}:
-            return Keyboard.W
-        if keysym_num in {88, 120}:
-            return Keyboard.X
-        if keysym_num in {89, 121}:
-            return Keyboard.Y
-        if keysym_num in {90, 122}:
-            return Keyboard.Z
+            if keysym_num == 65307:
+                return Keyboard.ESCAPE
+            if keysym_num == 32:
+                return Keyboard.SPACE
+            # PageUp or Numpad_PageUp
+            if keysym_num in {65365, 65434}:
+                return Keyboard.PAGE_UP
+            # PageDown or Numpad_PageDown
+            if keysym_num in {65366, 65435}:
+                return Keyboard.PAGE_DOWN
+            # End or Numpad_End
+            if keysym_num in {65367, 65436}:
+                return Keyboard.END
+            # Home or Numpad_Home
+            if keysym_num in {65360, 65429}:
+                return Keyboard.HOME
+            # Left or Numpad_Left
+            if keysym_num in {65361, 65430}:
+                return Keyboard.LEFT
+            # Up or Numpad_Up
+            if keysym_num in {65362, 65431}:
+                return Keyboard.UP
+            # Right or Numpad_Right
+            if keysym_num in {65363, 65432}:
+                return Keyboard.RIGHT
+            # Down or Numpad_Down
+            if keysym_num in {65364, 65433}:
+                return Keyboard.DOWN
 
-        if keysym_num == 65456:
-            return Keyboard.NUMPAD_0
-        if keysym_num == 65457:
-            return Keyboard.NUMPAD_1
-        if keysym_num == 65458:
-            return Keyboard.NUMPAD_2
-        if keysym_num == 65459:
-            return Keyboard.NUMPAD_3
-        if keysym_num == 65460:
-            return Keyboard.NUMPAD_4
-        if keysym_num == 65461:
-            return Keyboard.NUMPAD_5
-        if keysym_num == 65462:
-            return Keyboard.NUMPAD_6
-        if keysym_num == 65463:
-            return Keyboard.NUMPAD_7
-        if keysym_num == 65464:
-            return Keyboard.NUMPAD_8
-        if keysym_num == 65465:
-            return Keyboard.NUMPAD_9
-        if keysym_num == 65450:
-            return Keyboard.NUMPAD_MULTIPLY
-        if keysym_num == 65451:
-            return Keyboard.NUMPAD_ADD
-        if keysym_num == 65421:
-            return Keyboard.NUMPAD_ENTER
-        if keysym_num == 65453:
-            return Keyboard.NUMPAD_SUBTRACT
-        if keysym_num == 65454:
-            return Keyboard.NUMPAD_DECIMAL
-        if keysym_num == 65455:
-            return Keyboard.NUMPAD_DIVIDE
+            # Insert or Numpad_Insert
+            if keysym_num in {65379, 65438}:
+                return Keyboard.INSERT
+            # Delete or Numpad_Delete
+            if keysym_num in {65535, 65439}:
+                return Keyboard.DELETE
 
-        if keysym_num == 65470:
-            return Keyboard.F1
-        if keysym_num == 65471:
-            return Keyboard.F2
-        if keysym_num == 65472:
-            return Keyboard.F3
-        if keysym_num == 65473:
-            return Keyboard.F4
-        if keysym_num == 65474:
-            return Keyboard.F5
-        if keysym_num == 65475:
-            return Keyboard.F6
-        if keysym_num == 65476:
-            return Keyboard.F7
-        if keysym_num == 65477:
-            return Keyboard.F8
-        if keysym_num == 65478:
-            return Keyboard.F9
-        if keysym_num == 65479:
-            return Keyboard.F10
-        if keysym_num == 65480:
-            return Keyboard.F11
-        if keysym_num == 65481:
-            return Keyboard.F12
-        if False:  # TODO
-            return Keyboard.F13
-        if False:  # TODO
-            return Keyboard.F14
-        if False:  # TODO
-            return Keyboard.F15
+            if keysym_num in {41, 48}:  # ), 0
+                return Keyboard.NUMBER_0
+            if keysym_num in {33, 49}:  # !, 1
+                return Keyboard.NUMBER_1
+            if keysym_num in {64, 50}:  # @, 2
+                return Keyboard.NUMBER_2
+            if keysym_num in {35, 51}:  # #, 3
+                return Keyboard.NUMBER_3
+            if keysym_num in {36, 52}:  # $, 4
+                return Keyboard.NUMBER_4
+            if keysym_num in {37, 53}:  # %, 5
+                return Keyboard.NUMBER_5
+            if keysym_num in {94, 54}:  # ^, 6
+                return Keyboard.NUMBER_6
+            if keysym_num in {38, 55}:  # &, 7
+                return Keyboard.NUMBER_7
+            if keysym_num in {42, 56}:  # *, 8
+                return Keyboard.NUMBER_8
+            if keysym_num in {40, 57}:  # (, 9
+                return Keyboard.NUMBER_9
 
-        if keysym_num == 65407:
-            return uint(144)
+            if keysym_num in {65, 97}:
+                return Keyboard.A
+            if keysym_num in {66, 98}:
+                return Keyboard.B
+            if keysym_num in {67, 99}:
+                return Keyboard.C
+            if keysym_num in {68, 100}:
+                return Keyboard.D
+            if keysym_num in {69, 101}:
+                return Keyboard.E
+            if keysym_num in {70, 102}:
+                return Keyboard.F
+            if keysym_num in {71, 103}:
+                return Keyboard.G
+            if keysym_num in {72, 104}:
+                return Keyboard.H
+            if keysym_num in {73, 105}:
+                return Keyboard.I
+            if keysym_num in {74, 106}:
+                return Keyboard.J
+            if keysym_num in {75, 107}:
+                return Keyboard.K
+            if keysym_num in {76, 108}:
+                return Keyboard.L
+            if keysym_num in {77, 109}:
+                return Keyboard.M
+            if keysym_num in {78, 110}:
+                return Keyboard.N
+            if keysym_num in {79, 111}:
+                return Keyboard.O
+            if keysym_num in {80, 112}:
+                return Keyboard.P
+            if keysym_num in {81, 113}:
+                return Keyboard.Q
+            if keysym_num in {82, 114}:
+                return Keyboard.R
+            if keysym_num in {83, 115}:
+                return Keyboard.S
+            if keysym_num in {84, 116}:
+                return Keyboard.T
+            if keysym_num in {85, 117}:
+                return Keyboard.U
+            if keysym_num in {86, 118}:
+                return Keyboard.V
+            if keysym_num in {87, 119}:
+                return Keyboard.W
+            if keysym_num in {88, 120}:
+                return Keyboard.X
+            if keysym_num in {89, 121}:
+                return Keyboard.Y
+            if keysym_num in {90, 122}:
+                return Keyboard.Z
 
-        if keysym_num in {59, 58}:  # ;, :
-            return Keyboard.SEMICOLON
-        if keysym_num in {61, 43}:  # =, +
-            return Keyboard.EQUAL
-        if keysym_num in {44, 60}:  # ,, <
-            return Keyboard.COMMA
-        if keysym_num in {45, 95}:  # -, _
-            return Keyboard.MINUS
-        if keysym_num in {46, 62}:  # ., >
-            return Keyboard.PERIOD
-        if keysym_num in {47, 63}:  # /, ?
-            return Keyboard.SLASH
-        if keysym_num in {96, 126}:  # `, ~
-            return Keyboard.BACKQUOTE
-
-        if keysym_num in {91, 123}:  # [, {
-            return Keyboard.LEFTBRACKET
-        if keysym_num in {92, 124}:  # \, |
-            return Keyboard.BACKSLASH
-        if keysym_num in {93, 125}:  # ], }
-            return Keyboard.RIGHTBRACKET
-        if keysym_num in {39, 34}:  # ', "
-            return Keyboard.QUOTE
-
-        # TODO
-        '''
-        RED = uint(0x01000000)
-        GREEN = uint(0x01000001)
-        YELLOW = uint(0x01000002)
-        BLUE = uint(0x01000003)
-        CHANNEL_UP = uint(0x01000004)
-        CHANNEL_DOWN = uint(0x01000005)
-        RECORD = uint(0x01000006)
-        PLAY = uint(0x01000007)
-        PAUSE = uint(0x01000008)
-        STOP = uint(0x01000009)
-        FAST_FORWARD = uint(0x0100000A)
-        REWIND = uint(0x0100000B)
-        SKIP_FORWARD = uint(0x0100000C)
-        SKIP_BACKWARD = uint(0x0100000D)
-        NEXT = uint(0x0100000E)
-        PREVIOUS = uint(0x0100000F)
-        LIVE = uint(0x01000010)
-        LAST = uint(0x01000011)
-        MENU = uint(0x01000012)
-        INFO = uint(0x01000013)
-        GUIDE = uint(0x01000014)
-        EXIT = uint(0x01000015)
-        BACK = uint(0x01000016)
-        AUDIO = uint(0x01000017)
-        SUBTITLE = uint(0x01000018)
-        DVR = uint(0x01000019)
-        VOD = uint(0x0100001A)
-        INPUT = uint(0x0100001B)
-        SETUP = uint(0x0100001C)
-        HELP = uint(0x0100001D)
-        MASTER_SHELL = uint(0x0100001E)
-        SEARCH = uint(0x0100001F)
-        PLAY_PAUSE = uint(0x01000020)
-        '''
-
-        # Unknown keys get 0
-        # TODO: Determine what flash player does here
-        return uint(0)
-
-    def TkGetKeyboardEvent(event):
-        # TODO
-        keyCode = _TOOLKITEVENT.TkGetKeyCode(event)
-
-        _EventKeys.ctrlKey = false  # TODO
-
-        _EventKeys.altKey = false  # TODO
-
-        _EventKeys.controlKey = false  # TODO
-
-        _EventKeys.commandKey = false  # TODO
-
-        _EventKeys.shiftKey = false  # TODO
-
-        charCode = _TOOLKITEVENT.GetCharCode(keyCode)
-
-        keyLocation = KeyLocation.STANDARD  # TODO
-
-        if event.type == tkinter.EventType.KeyPress:
-            return _TOOLKITEVENT._ConstructKeyboardEvent(KeyboardEvent.KEY_DOWN, true, true, charCode, keyCode, keyLocation)
-        if event.type == tkinter.EventType.KeyRelease:
-            return _TOOLKITEVENT._ConstructKeyboardEvent(KeyboardEvent.KEY_UP, true, false, charCode, keyCode, keyLocation)
-
-    def MouseButtonToTk(name):
-        if platform.system() in {'Linux', 'Windows'}:
-            if name == MouseEvent.CLICK:
-                return '<Button-1>'
-            if name == MouseEvent.MIDDLE_CLICK:
-                return '<Button-2>'
-            if name == MouseEvent.RIGHT_CLICK:
-                return '<Button-3>'
-        elif platform.system() == 'Darwin':
-            if name == MouseEvent.CLICK:
-                return '<Button-1>'
-            if name == MouseEvent.MIDDLE_CLICK:
-                return '<Button-3>'
-            if name == MouseEvent.RIGHT_CLICK:
-                return '<Button-2>'
-
-    def TkGetMouseButton(event):
-        if event.num == _TkMouse.LeftButton:
-            return MouseEvent.CLICK
-        if event.num == _TkMouse.MiddleButton:
-            return MouseEvent.MIDDLE_CLICK
-        if event.num == _TkMouse.RightButton:
-            return MouseEvent.RIGHT_CLICK
-
-    def TkGetMouseEvent(event):
-        localX = Number.NaN  # TODO
-        localY = Number.NaN  # TODO
-        relatedObject = null  # TODO
-        buttonDown = false  # TODO
-        delta = 0  # TODO
-        clickCount = 0  # TODO
-        if event.type == tkinter.EventType.ButtonPress:
-            if event.num == _TkMouse.LeftButton:
-                return _TOOLKITEVENT._ConstructMouseEvent(MouseEvent.MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
-            if event.num == _TkMouse.MiddleButton:
-                return _TOOLKITEVENT._ConstructMouseEvent(MouseEvent.MIDDLE_MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
-            if event.num == _TkMouse.RightButton:
-                return _TOOLKITEVENT._ConstructMouseEvent(MouseEvent.RIGHT_MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
-        if event.type == tkinter.EventType.ButtonRelease:
-            if event.num == _TkMouse.LeftButton:
-                return _TOOLKITEVENT._ConstructMouseEvent(MouseEvent.MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
-            if event.num == _TkMouse.MiddleButton:
-                return _TOOLKITEVENT._ConstructMouseEvent(MouseEvent.MIDDLE_MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
-            if event.num == _TkMouse.RightButton:
-                return _TOOLKITEVENT._ConstructMouseEvent(MouseEvent.RIGHT_MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
-
-    def QtGetKeyCode(event):
-        # TODO: If fully switching to PyQt, use PyQt6.QtCore.Qt.Key enum
-        #       and PyQt6.QtCore.Qt.KeyboardModifier enum instead of
-        #       hardcoding key values
-        isDarwin = as3state.platform == 'Darwin'
-        QtKeycode = event.key()
-        QtModifiers = event.modifiers()
-        shiftPressed = QtModifiers % 0x2000000
-        #
-        # TODO: 16777227 (NUMPAD_5_ALTERNATE, Key.Key_Clear) does not fire an event on ruffle
-        # KeyboardModifer.KeypadModifier
-        if QtModifiers & 0x20000000:
-            # NOTE: Numpad alternates do not have a special keyCode
-            # Key.Key_0
-            if QtKeycode == 48:
+            if keysym_num == 65456:
                 return Keyboard.NUMPAD_0
-            # Key.Key_1
-            if QtKeycode == 49:
+            if keysym_num == 65457:
                 return Keyboard.NUMPAD_1
-            # Key.Key_2
-            if QtKeycode == 50:
+            if keysym_num == 65458:
                 return Keyboard.NUMPAD_2
-            # Key.Key_3
-            if QtKeycode == 51:
+            if keysym_num == 65459:
                 return Keyboard.NUMPAD_3
-            # Key.Key_4
-            if QtKeycode == 52:
+            if keysym_num == 65460:
                 return Keyboard.NUMPAD_4
-            # Key.Key_5
-            if QtKeycode == 53:
+            if keysym_num == 65461:
                 return Keyboard.NUMPAD_5
-            # Key.Key_6
-            if QtKeycode == 54:
+            if keysym_num == 65462:
                 return Keyboard.NUMPAD_6
-            # Key.Key_7
-            if QtKeycode == 55:
+            if keysym_num == 65463:
                 return Keyboard.NUMPAD_7
-            # Key.Key_8
-            if QtKeycode == 56:
+            if keysym_num == 65464:
                 return Keyboard.NUMPAD_8
-            # Key.Key_9, Key.Key_PageUp
-            if QtKeycode == 57:
+            if keysym_num == 65465:
                 return Keyboard.NUMPAD_9
-            # Key.Key_Asterisk
-            if QtKeycode == 42:
+            if keysym_num == 65450:
                 return Keyboard.NUMPAD_MULTIPLY
-            # Key.Key_Plus
-            if QtKeycode == 43:
+            if keysym_num == 65451:
                 return Keyboard.NUMPAD_ADD
-            # Key.Key_Enter
-            if QtKeycode == 16777221:
+            if keysym_num == 65421:
                 return Keyboard.NUMPAD_ENTER
-            # Key.Key_Minus
-            if QtKeycode == 45:
+            if keysym_num == 65453:
                 return Keyboard.NUMPAD_SUBTRACT
-            # Key.Key_Period
-            if QtKeycode == 46:
+            if keysym_num == 65454:
                 return Keyboard.NUMPAD_DECIMAL
-            # Key.Key_Slash
-            if QtKeycode == 47:
+            if keysym_num == 65455:
                 return Keyboard.NUMPAD_DIVIDE
 
-        # Key.Key_Backspace
-        if QtKeycode == 16777219:
-            return Keyboard.BACKSPACE
-        # Key.Key_Tab
-        if QtKeycode == 16777217:
-            return Keyboard.TAB
+            if keysym_num == 65470:
+                return Keyboard.F1
+            if keysym_num == 65471:
+                return Keyboard.F2
+            if keysym_num == 65472:
+                return Keyboard.F3
+            if keysym_num == 65473:
+                return Keyboard.F4
+            if keysym_num == 65474:
+                return Keyboard.F5
+            if keysym_num == 65475:
+                return Keyboard.F6
+            if keysym_num == 65476:
+                return Keyboard.F7
+            if keysym_num == 65477:
+                return Keyboard.F8
+            if keysym_num == 65478:
+                return Keyboard.F9
+            if keysym_num == 65479:
+                return Keyboard.F10
+            if keysym_num == 65480:
+                return Keyboard.F11
+            if keysym_num == 65481:
+                return Keyboard.F12
+            if False:  # TODO
+                return Keyboard.F13
+            if False:  # TODO
+                return Keyboard.F14
+            if False:  # TODO
+                return Keyboard.F15
 
-        # Key.Key_Enter
-        if QtKeycode == 16777221:
-            return Keyboard.ENTER
-        # Darwin: Key.Key_Control, TODO: Other platforms
-        if isDarwin and QtKeycode == 16777249:
-            return Keyboard.COMMAND
-        # Key.Key_Shift
-        if QtKeycode == 16777248:
-            return Keyboard.SHIFT
-        # Darwin: Key.Key_Meta, Other: Key.Key_Control
-        if isDarwin and QtKeycode == 16777250 or not isDarwin and QtKeycode == 16777249:
-            return Keyboard.CONTROL
-        # Key.Key_Alt
-        if QtKeycode == 16777251:
-            return Keyboard.ALTERNATE
+            if keysym_num == 65407:
+                return uint(144)
 
-        # Key.Key_CapsLock
-        if QtKeycode == 16777252:
-            return Keyboard.CAPS_LOCK
-        # TODO
-        if False:
-            return Keyboard.NUMPAD
+            if keysym_num in {59, 58}:  # ;, :
+                return Keyboard.SEMICOLON
+            if keysym_num in {61, 43}:  # =, +
+                return Keyboard.EQUAL
+            if keysym_num in {44, 60}:  # ,, <
+                return Keyboard.COMMA
+            if keysym_num in {45, 95}:  # -, _
+                return Keyboard.MINUS
+            if keysym_num in {46, 62}:  # ., >
+                return Keyboard.PERIOD
+            if keysym_num in {47, 63}:  # /, ?
+                return Keyboard.SLASH
+            if keysym_num in {96, 126}:  # `, ~
+                return Keyboard.BACKQUOTE
 
-        # Key.Key_Escape
-        if QtKeycode == 16777216:
-            return Keyboard.ESCAPE
-        # Key.Key_Space
-        if QtKeycode == 32:
-            return Keyboard.SPACE
-        # Key.Key_PageUp
-        if QtKeycode == 16777238:
-            return Keyboard.PAGE_UP
-        # Key.Key_PageDown
-        if QtKeycode == 16777239:
-            return Keyboard.PAGE_DOWN
-        # Key.Key_End
-        if QtKeycode == 16777233:
-            return Keyboard.END
-        # Key.Key_Home
-        if QtKeycode == 16777232:
-            return Keyboard.HOME
-        # Key.Key_Left
-        if QtKeycode == 16777234:
-            return Keyboard.LEFT
-        # Key.Key_Up
-        if QtKeycode == 16777235:
-            return Keyboard.UP
-        # Key.Key_Right
-        if QtKeycode == 16777236:
-            return Keyboard.RIGHT
-        # Key.Key_Down
-        if QtKeycode == 16777237:
-            return Keyboard.DOWN
+            if keysym_num in {91, 123}:  # [, {
+                return Keyboard.LEFTBRACKET
+            if keysym_num in {92, 124}:  # \, |
+                return Keyboard.BACKSLASH
+            if keysym_num in {93, 125}:  # ], }
+                return Keyboard.RIGHTBRACKET
+            if keysym_num in {39, 34}:  # ', "
+                return Keyboard.QUOTE
 
-        # Key.Key_Insert
-        if QtKeycode == 16777222:
-            return Keyboard.INSERT
-        # Key.Key_Delete
-        if QtKeycode == 16777223:
-            return Keyboard.DELETE
-
-        # Key.Key_0, shiftPressed: Key.Key_ParenRight
-        if not shiftPressed and QtKeycode == 48 or shiftPressed and QtKeycode == 41:
-            return Keyboard.NUMBER_0
-        # Key.Key_1, shiftPressed: Key.Key_Exclam
-        if not shiftPressed and QtKeycode == 49 or shiftPressed and QtKeycode == 33:
-            return Keyboard.NUMBER_1
-        # Key.Key_2, shiftPressed: Key.Key_At
-        if not shiftPressed and QtKeycode == 50 or shiftPressed and QtKeycode == 64:
-            return Keyboard.NUMBER_2
-        # Key.Key_3, shiftPressed: Key.Key_NumberSign
-        if not shiftPressed and QtKeycode == 51 or shiftPressed and QtKeycode == 35:
-            return Keyboard.NUMBER_3
-        # Key.Key_4, shiftPressed: Key.Key_Dollar
-        if not shiftPressed and QtKeycode == 52 or shiftPressed and QtKeycode == 36:
-            return Keyboard.NUMBER_4
-        # Key.Key_5, shiftPressed: Key.Key_Percent
-        if not shiftPressed and QtKeycode == 53 or shiftPressed and QtKeycode == 37:
-            return Keyboard.NUMBER_5
-        # Key.Key_6, shiftPressed: Key.Key_AsciiCircum
-        if not shiftPressed and QtKeycode == 54 or shiftPressed and QtKeycode == 94:
-            return Keyboard.NUMBER_6
-        # Key.Key_7, shiftPressed: Key.Key_Ampersand
-        if not shiftPressed and QtKeycode == 55 or shiftPressed and QtKeycode == 38:
-            return Keyboard.NUMBER_7
-        # Key.Key_8, shiftPressed: Key.Key_Asterisk
-        if not shiftPressed and QtKeycode == 56 or shiftPressed and QtKeycode == 42:
-            return Keyboard.NUMBER_8
-        # Key.Key_9, shiftPressed: Key.Key_ParenLeft
-        if not shiftPressed and QtKeycode == 57 or shiftPressed and QtKeycode == 40:
-            return Keyboard.NUMBER_9
-
-        # Key.Key_A
-        if QtKeycode == 65:
-            return Keyboard.A
-        # Key.Key_B
-        if QtKeycode == 66:
-            return Keyboard.B
-        # Key.Key_C
-        if QtKeycode == 67:
-            return Keyboard.C
-        # Key.Key_D
-        if QtKeycode -- 68:
-            return Keyboard.D
-        # Key.Key_E
-        if QtKeycode == 69:
-            return Keyboard.E
-        # Key.Key_F
-        if QtKeycode == 70:
-            return Keyboard.F
-        # Key.Key_G
-        if QtKeycode == 71:
-            return Keyboard.G
-        # Key.Key_H
-        if QtKeycode == 72:
-            return Keyboard.H
-        # Key.Key_I
-        if QtKeycode == 73:
-            return Keyboard.I
-        # Key.Key_J
-        if QtKeycode == 74:
-            return Keyboard.J
-        # Key.Key_K
-        if QtKeycode == 75:
-            return Keyboard.K
-        # Key.Key_L
-        if QtKeycode == 76:
-            return Keyboard.L
-        # Key.Key_M
-        if QtKeycode == 77:
-            return Keyboard.M
-        # Key.Key_N
-        if QtKeycode == 78:
-            return Keyboard.N
-        # Key.Key_O
-        if QtKeycode == 79:
-            return Keyboard.O
-        # Key.Key_P
-        if QtKeycode == 80:
-            return Keyboard.P
-        # Key.Key_Q
-        if QtKeycode == 81:
-            return Keyboard.Q
-        # Key.Key_R
-        if QtKeycode == 82:
-            return Keyboard.R
-        # Key.Key_S
-        if QtKeycode == 83:
-            return Keyboard.S
-        # Key.Key_T
-        if QtKeycode == 84:
-            return Keyboard.T
-        # Key.Key_U
-        if QtKeycode == 85:
-            return Keyboard.U
-        # Key.Key_V
-        if QtKeycode == 86:
-            return Keyboard.V
-        # Key.Key_W
-        if QtKeycode == 87:
-            return Keyboard.W
-        # Key.Key_X
-        if QtKeycode == 88:
-            return Keyboard.X
-        # Key.Key_Y
-        if QtKeycode == 89:
-            return Keyboard.Y
-        # Key.Key_Z
-        if QtKeycode == 90:
-            return Keyboard.Z
-
-        # Key.Key_F1
-        if QtKeycode == 16777264:
-            return Keyboard.F1
-        # Key.Key_F2
-        if QtKeycode == 16777265:
-            return Keyboard.F2
-        # Key.Key_F3
-        if QtKeycode == 16777266:
-            return Keyboard.F3
-        # Key.Key_F4
-        if QtKeycode == 16777267:
-            return Keyboard.F4
-        # Key.Key_F5
-        if QtKeycode == 16777268:
-            return Keyboard.F5
-        # Key.Key_F6
-        if QtKeycode == 16777269:
-            return Keyboard.F6
-        # Key.Key_F7
-        if QtKeycode == 16777270:
-            return Keyboard.F7
-        # Key.Key_F8
-        if QtKeycode == 16777271:
-            return Keyboard.F8
-        # Key.Key_F9
-        if QtKeycode == 16777272:
-            return Keyboard.F9
-        # Key.Key_F10
-        if QtKeycode == 16777273:
-            return Keyboard.F10
-        # Key.Key_F11
-        if QtKeycode == 16777274:
-            return Keyboard.F11
-        # Key.Key_F12
-        if QtKeycode == 16777275:
-            return Keyboard.F12
-        # Key.Key_F13
-        if QtKeycode == 16777276:
-            return Keyboard.F13
-        # Key.Key_F14
-        if QtKeycode == 16777277:
-            return Keyboard.F14
-        # Key.Key_F15
-        if QtKeycode == 16777278:
-            return Keyboard.F15
-
-        # Key.Key_NumLock
-        if QtKeycode == 16777253:
-            return uint(144)  # Numlock
-
-        # Key.Key_Semicolon, Key.Key_Colon
-        if QtKeycode in {59, 58}:
-            return Keyboard.SEMICOLON
-        # Key.Key_Equal, Key.Key_Plus
-        if QtKeycode in {61, 43}:
-            return Keyboard.EQUAL
-        # Key.Key_Comma, Key.Key_Less
-        if QtKeycode in {44, 60}:
-            return Keyboard.COMMA
-        # Key.Key_Minus, Key.Key_Underscore
-        if QtKeycode in {45, 95}:
-            return Keyboard.MINUS
-        # Key.Key_Period, Key.Key_Greater
-        if QtKeycode in {46, 62}:
-            return Keyboard.PERIOD
-        # Key.Key_Slash, Key.Key_Question
-        if QtKeycode in {47, 63}:
-            return Keyboard.SLASH
-        # Key.Key_QuoteLeft, Key.Key_AsciiTilde
-        if QtKeycode in {96, 126}:
-            return Keyboard.BACKQUOTE
-
-        # Key.Key_BracketLeft, Key.Key_BraceLeft
-        if QtKeycode in {91, 123}:
-            return Keyboard.LEFTBRACKET
-        # Key.Key_Backslash, Key.Key_Bar
-        if QtKeycode in {92, 124}:
-            return Keyboard.BACKSLASH
-        # Key.Key_BracketRight, Key.Key_BraceRight
-        if QtKeycode in {93, 125}:
-            return Keyboard.RIGHTBRACKET
-        # Key.Key_Apostraphe, Key.Key_QuoteDbl
-        if QtKeycode in {39, 34}:  # ', "
-            return Keyboard.QUOTE
-
-        # Key.Key_Red
-        if QtKeycode == 0x01000114:
-            return Keyboard.RED
-        # Key.Key_Green
-        if QtKeycode == 0x01000115:
-            return Keyboard.GREEN
-        # Key.Key_Yellow
-        if QtKeycode == 0x01000116:
-            return Keyboard.YELLOW
-        # Key.Key_Blue
-        if QtKeycode == 0x01000117:
-            return Keyboard.BLUE
-        # Key.Key_ChannelUp
-        if QtKeycode == 0x01000118:
-            return Keyboard.CHANNEL_UP
-        # Key.Key_ChannelDown
-        if QtKeycode == 0x01000119:
-            return Keyboard.CHANNEL_DOWN
-        # Key.Key_MediaRecord
-        if QtKeycode == 0x01000084:
-            return Keyboard.RECORD
-        # TODO: Should this be Key.Key_Play instead?
-        # Key.Key_MediaPlay
-        if QtKeycode == 0x01000080:
-            return Keyboard.PLAY
-        # Key.Key_MediaPause
-        if QtKeycode == 0x01000085:
-            return Keyboard.PAUSE
-        # TODO: Should this be Key.Key_Stop instead?
-        # Key.Key_MediaStop
-        if QtKeycode == 0x01000081:
-            return Keyboard.STOP
-        # TODO
-        # FAST_FORWARD = uint(0x0100000A)
-        # REWIND = uint(0x0100000B)
-        # SKIP_FORWARD = uint(0x0100000C)
-        # SKIP_BACKWARD = uint(0x0100000D)
-        # NEXT = uint(0x0100000E)
-        # PREVIOUS = uint(0x0100000F)
-        # LIVE = uint(0x01000010)
-        # LAST = uint(0x01000011)
-        # MENU = uint(0x01000012)
-        # Key.Key_Info
-        if QtKeycode == 0x0100011b:
-            return Keyboard.INFO
-        # Key.Key_Guide
-        if QtKeycode == 0x0100011a:
-            return Keyboard.GUIDE
-        # Key.Key_Exit
-        if QtKeycode == 0x0102000a:
-            return Keyboard.EXIT
-        # BACK = uint(0x01000016)
-        # AUDIO = uint(0x01000017)
-        # Key.Key_Subtitle
-        if QtKeycode == 0x01000105:
-            return Keyboard.SUBTITLE
-        # TODO
-        # DVR = uint(0x01000019)
-        # VOD = uint(0x0100001A)
-        # INPUT = uint(0x0100001B)
-        # SETUP = uint(0x0100001C)
-        # HELP = uint(0x0100001D)
-        # MASTER_SHELL = uint(0x0100001E)
-        # Key.Key_Search
-        if QtKeycode == 0x01000092:
-            return Keyboard.SEARCH
-        # Key.Key_MediaTogglePlayPause
-        if QtKeycode == 0x01000086:
-            return Keyboard.PLAY_PAUSE
-
-        # Unknown keys get 0
-        # TODO: Determine what flash player does here
-        return 0
-
-    def QtGetKeyboardEvent(event):
-        QtEventType = event.type()
-        QtModifiers = event.modifiers()
-        isDarwin = as3state.platform == 'Darwin'
-
-        keyCode = _TOOLKITEVENT.QtGetKeyCode(event)
-
-        if keyCode == 0:
             # TODO
-            return
+            '''
+            RED = uint(0x01000000)
+            GREEN = uint(0x01000001)
+            YELLOW = uint(0x01000002)
+            BLUE = uint(0x01000003)
+            CHANNEL_UP = uint(0x01000004)
+            CHANNEL_DOWN = uint(0x01000005)
+            RECORD = uint(0x01000006)
+            PLAY = uint(0x01000007)
+            PAUSE = uint(0x01000008)
+            STOP = uint(0x01000009)
+            FAST_FORWARD = uint(0x0100000A)
+            REWIND = uint(0x0100000B)
+            SKIP_FORWARD = uint(0x0100000C)
+            SKIP_BACKWARD = uint(0x0100000D)
+            NEXT = uint(0x0100000E)
+            PREVIOUS = uint(0x0100000F)
+            LIVE = uint(0x01000010)
+            LAST = uint(0x01000011)
+            MENU = uint(0x01000012)
+            INFO = uint(0x01000013)
+            GUIDE = uint(0x01000014)
+            EXIT = uint(0x01000015)
+            BACK = uint(0x01000016)
+            AUDIO = uint(0x01000017)
+            SUBTITLE = uint(0x01000018)
+            DVR = uint(0x01000019)
+            VOD = uint(0x0100001A)
+            INPUT = uint(0x0100001B)
+            SETUP = uint(0x0100001C)
+            HELP = uint(0x0100001D)
+            MASTER_SHELL = uint(0x0100001E)
+            SEARCH = uint(0x0100001F)
+            PLAY_PAUSE = uint(0x01000020)
+            '''
 
-        _EventKeys.shiftKey = Boolean(QtModifiers & 33554432)  # KeyboardModifier.ShiftModifier
+            # Unknown keys get 0
+            # TODO: Determine what flash player does here
+            return uint(0)
 
-        # Darwin: Ctrl or Command, Other: Ctrl
-        if isDarwin:
-            # KeyboardModifier.ControlModifier or KeyboardModifier.MetaModifier
-            _EventKeys.ctrlKey = Boolean(QtModifiers & 67108864) or Boolean(QtModifiers & 268435456)
-        else:
-            # KeyboardModifier.ControlModifier
-            _EventKeys.ctrlKey = Boolean(QtModifiers & 67108864)
+        def GetKeyboardEvent(event):
+            # TODO
+            keyCode = _ToolkitEvent.GetKeyCode(event)
 
-        # Not Darwin: Alt
-        if isDarwin:
-            _EventKeys.altKey = false
-        else:
-            _EventKeys.altKey = Boolean(QtModifiers & 134217728)  # KeyboardModifier.AltModifier
+            _EventKeys.ctrlKey = false  # TODO
 
-        if isDarwin:
-            _EventKeys.controlKey = Boolean(QtModifiers & 268435456)  # KeyboardModifier.MetaModifier
-        else:
-            _EventKeys.controlKey = Boolean(QtModifiers & 67108864)  # KeyboardModifier.ControlModifier
+            _EventKeys.altKey = false  # TODO
 
-        # Darwin only: Command
-        if isDarwin:
-            _EventKeys.commandKey = Boolean(QtModifiers & 67108864)  # KeyboardModifier.ControlModifier
-        else:
-            _EventKeys.commandKey = false
+            _EventKeys.controlKey = false  # TODO
 
-        charCode = _TOOLKITEVENT.GetCharCode(keyCode)
+            _EventKeys.commandKey = false  # TODO
 
-        if False:  # TODO
-            keyLocation = KeyLocation.LEFT
-        elif False:  # TODO
-            keyLocation = KeyLocation.RIGHT
-        elif QtModifiers & 0x20000000:  # KeyboardModifer.KeypadModifier
-            keyLocation = KeyLocation.NUM_PAD
-        elif False:  # TODO
-            keyLocation = KeyLocation.D_PAD
-        else:
-            keyLocation = KeyLocation.STANDARD
+            _EventKeys.shiftKey = false  # TODO
 
-        if QtEventType == 6:
-            return _TOOLKITEVENT._ConstructKeyboardEvent(KeyboardEvent.KEY_DOWN, true, true, charCode, keyCode, keyLocation)
-        if QtEventType == 7:
-            return _TOOLKITEVENT._ConstructKeyboardEvent(KeyboardEvent.KEY_UP, true, false, charCode, keyCode, keyLocation)
+            charCode = _EventHelpers.GetCharCode(keyCode)
 
-    def QtGetMouseEvent(event):
-        raise NotImplementedError
-        localX = Number.NaN  # TODO
-        localY = Number.NaN  # TODO
-        relatedObject = null  # TODO
-        buttonDown = false  # TODO
-        delta = 0  # TODO
-        clickCount = 0  # TODO
-        ...
+            keyLocation = KeyLocation.STANDARD  # TODO
+
+            if event.type == tkinter.EventType.KeyPress:
+                return _EventHelpers._ConstructKeyboardEvent(KeyboardEvent.KEY_DOWN, true, true, charCode, keyCode, keyLocation)
+            if event.type == tkinter.EventType.KeyRelease:
+                return _EventHelpers._ConstructKeyboardEvent(KeyboardEvent.KEY_UP, true, false, charCode, keyCode, keyLocation)
+
+        def GetMouseButton(event):
+            if event.num == _TkMouse.LeftButton:
+                return MouseEvent.CLICK
+            if event.num == _TkMouse.MiddleButton:
+                return MouseEvent.MIDDLE_CLICK
+            if event.num == _TkMouse.RightButton:
+                return MouseEvent.RIGHT_CLICK
+
+        def GetMouseEvent(event):
+            localX = Number.NaN  # TODO
+            localY = Number.NaN  # TODO
+            relatedObject = null  # TODO
+            buttonDown = false  # TODO
+            delta = 0  # TODO
+            clickCount = 0  # TODO
+            if event.type == tkinter.EventType.ButtonPress:
+                if event.num == _TkMouse.LeftButton:
+                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
+                if event.num == _TkMouse.MiddleButton:
+                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MIDDLE_MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
+                if event.num == _TkMouse.RightButton:
+                    return _EventHelpers._ConstructMouseEvent(MouseEvent.RIGHT_MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
+            if event.type == tkinter.EventType.ButtonRelease:
+                if event.num == _TkMouse.LeftButton:
+                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
+                if event.num == _TkMouse.MiddleButton:
+                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MIDDLE_MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
+                if event.num == _TkMouse.RightButton:
+                    return _EventHelpers._ConstructMouseEvent(MouseEvent.RIGHT_MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
+
+    class _ToolkitApplication(tkinter.Tk):
+        def __init__(self):
+            super().__init__()
+            self.withdraw()
+            # self.bind_all('<KeyPress>', self._temp_handle_keys)
+
+        def beginEventLoop(self):
+            self.mainloop()
+
+        def endEventLoop(self):
+            self.destroy()
+
+        def _temp_handle_keys(self, event):
+            print(_ToolkitEvent.GetKeyCode(event))
+
+    class _as3lib_AboutWindow:
+        @property
+        def isOpen(self):
+            return self._isOpen
+
+        def __init__(self):
+            self._isOpen = False
+
+        def open(self, *e):
+            if self.isOpen:
+                self.toplevel.lift()
+                return
+
+            self.toplevel = tkinter.Toplevel()
+            self.toplevel.geometry('350x155')
+            self.toplevel.resizable(False, False)
+            self.toplevel.transient(as3state.nativeApplication._toolkitApplication)
+            self.toplevel.bind('<Destroy>', self._close)
+            self.label = tkinter.Label(self.toplevel, font=('TkTextFont', 9), anchor='w', justify='left', text=f'as3lib version: {as3state.__version__}\nReported flash version: {as3state.flashVersion}\nDebug mode: {as3state.as3DebugEnable}')
+            self.label.place(x=7, y=9, anchor='nw')
+            self.okButton = tkinter.Button(self.toplevel, text='OK', command=self.close)
+            self.okButton.place(x=299, y=115, width=29, height=29, anchor='nw')
+            self._isOpen = True
+
+        def _close(self, *e):
+            self._isOpen = False
+
+        def close(self, *e):
+            if self._isOpen:
+                self.toplevel.destroy()
+            self._close()
+
+elif as3state.toolkit == 'Qt':
+    printOnce('Warning: The PyQt6 backend is considered experimental and is not yet at feature parity with the Tk/Tcl backend.')
+    from PyQt6.QtWidgets import QApplication, QLabel, QPushButton, QWidget
+    from PyQt6.QtGui import QFont
+    from PyQt6.QtCore import Qt as QtEnums
+    QtKey = QtEnums.Key
+    QtKeyboardModifier = QtEnums.KeyboardModifier
+
+    class _ToolkitEvent:
+        def GetKeyCode(event):
+            isDarwin = as3state.platform == 'Darwin'
+            QtKeycode = event.key()
+            QtModifiers = event.modifiers()
+            shiftPressed = QtModifiers % QtKeyboardModifier.ShiftModifier
+            #
+            # TODO: 16777227 (NUMPAD_5_ALTERNATE, Key.Key_Clear) does not fire an event on ruffle
+            if QtModifiers & QtKeyboardModifier.KeypadModifier:
+                # NOTE: Numpad alternates do not have a special keyCode
+                if QtKeycode == QtKey.Key_0:
+                    return Keyboard.NUMPAD_0
+                if QtKeycode == QtKey.Key_1:
+                    return Keyboard.NUMPAD_1
+                if QtKeycode == QtKey.Key_2:
+                    return Keyboard.NUMPAD_2
+                if QtKeycode == QtKey.Key_3:
+                    return Keyboard.NUMPAD_3
+                if QtKeycode == QtKey.Key_4:
+                    return Keyboard.NUMPAD_4
+                if QtKeycode == QtKey.Key_5:
+                    return Keyboard.NUMPAD_5
+                if QtKeycode == QtKey.Key_6:
+                    return Keyboard.NUMPAD_6
+                if QtKeycode == QtKey.Key_7:
+                    return Keyboard.NUMPAD_7
+                if QtKeycode == QtKey.Key_8:
+                    return Keyboard.NUMPAD_8
+                if QtKeycode == QtKey.Key_9:
+                    return Keyboard.NUMPAD_9
+                if QtKeycode == QtKey.Key_Asterisk:
+                    return Keyboard.NUMPAD_MULTIPLY
+                if QtKeycode == QtKey.Key_Plus:
+                    return Keyboard.NUMPAD_ADD
+                if QtKeycode == QtKey.Key_Enter:
+                    return Keyboard.NUMPAD_ENTER
+                if QtKeycode == QtKey.Key_Minus:
+                    return Keyboard.NUMPAD_SUBTRACT
+                if QtKeycode == QtKey.Key_Period:
+                    return Keyboard.NUMPAD_DECIMAL
+                if QtKeycode == QtKey.Key_Slash:
+                    return Keyboard.NUMPAD_DIVIDE
+
+            if QtKeycode == QtKey.Key_Backspace:
+                return Keyboard.BACKSPACE
+            if QtKeycode == QtKey.Key_Tab:
+                return Keyboard.TAB
+
+            if QtKeycode == QtKey.Key_Enter:
+                return Keyboard.ENTER
+            # TODO: Other platforms
+            if isDarwin and QtKeycode == QtKey.Key_Control:
+                return Keyboard.COMMAND
+            if QtKeycode == QtKey.Key_Shift:
+                return Keyboard.SHIFT
+            if isDarwin and QtKeycode == QtKey.Key_Meta or not isDarwin and QtKeycode == QtKey.Key_Control:
+                return Keyboard.CONTROL
+            if QtKeycode == QtKey.Key_Alt:
+                return Keyboard.ALTERNATE
+
+            if QtKeycode == QtKey.Key_CapsLock:
+                return Keyboard.CAPS_LOCK
+            # TODO
+            if False:
+                return Keyboard.NUMPAD
+
+            if QtKeycode == QtKey.Key_Escape:
+                return Keyboard.ESCAPE
+            if QtKeycode == QtKey.Key_Space:
+                return Keyboard.SPACE
+            if QtKeycode == QtKey.Key_PageUp:
+                return Keyboard.PAGE_UP
+            if QtKeycode == QtKey.Key_PageDown:
+                return Keyboard.PAGE_DOWN
+            if QtKeycode == QtKey.Key_End:
+                return Keyboard.END
+            if QtKeycode == QtKey.Key_Home:
+                return Keyboard.HOME
+            if QtKeycode == QtKey.Key_Left:
+                return Keyboard.LEFT
+            if QtKeycode == QtKey.Key_Up:
+                return Keyboard.UP
+            if QtKeycode == QtKey.Key_Right:
+                return Keyboard.RIGHT
+            if QtKeycode == QtKey.Key_Down:
+                return Keyboard.DOWN
+
+            if QtKeycode == QtKey.Key_Insert:
+                return Keyboard.INSERT
+            if QtKeycode == QtKey.Key_Delete:
+                return Keyboard.DELETE
+
+            if not shiftPressed and QtKeycode == QtKey.Key_0 or shiftPressed and QtKeycode == QtKey.Key_ParenRight:
+                return Keyboard.NUMBER_0
+            if not shiftPressed and QtKeycode == QtKey.Key_1 or shiftPressed and QtKeycode == QtKey.Key_Exclam:
+                return Keyboard.NUMBER_1
+            if not shiftPressed and QtKeycode == QtKey.Key_2 or shiftPressed and QtKeycode == QtKey.Key_At:
+                return Keyboard.NUMBER_2
+            if not shiftPressed and QtKeycode == QtKey.Key_3 or shiftPressed and QtKeycode == QtKey.Key_NumberSign:
+                return Keyboard.NUMBER_3
+            if not shiftPressed and QtKeycode == QtKey.Key_4 or shiftPressed and QtKeycode == QtKey.Key_Dollar:
+                return Keyboard.NUMBER_4
+            if not shiftPressed and QtKeycode == QtKey.Key_5 or shiftPressed and QtKeycode == QtKey.Key_Percent:
+                return Keyboard.NUMBER_5
+            if not shiftPressed and QtKeycode == QtKey.Key_6 or shiftPressed and QtKeycode == QtKey.Key_AsciiCircum:
+                return Keyboard.NUMBER_6
+            if not shiftPressed and QtKeycode == QtKey.Key_7 or shiftPressed and QtKeycode == QtKey.Key_Ampersand:
+                return Keyboard.NUMBER_7
+            if not shiftPressed and QtKeycode == QtKey.Key_8 or shiftPressed and QtKeycode == QtKey.Key_Asterisk:
+                return Keyboard.NUMBER_8
+            if not shiftPressed and QtKeycode == QtKey.Key_9 or shiftPressed and QtKeycode == QtKey.Key_ParenLeft:
+                return Keyboard.NUMBER_9
+
+            if QtKeycode == QtKey.Key_A:
+                return Keyboard.A
+            if QtKeycode == QtKey.Key_B:
+                return Keyboard.B
+            if QtKeycode == QtKey.Key_C:
+                return Keyboard.C
+            if QtKeycode -- QtKey.Key_D:
+                return Keyboard.D
+            if QtKeycode == QtKey.Key_E:
+                return Keyboard.E
+            if QtKeycode == QtKey.Key_F:
+                return Keyboard.F
+            if QtKeycode == QtKey.Key_G:
+                return Keyboard.G
+            if QtKeycode == QtKey.Key_H:
+                return Keyboard.H
+            if QtKeycode == QtKey.Key_I:
+                return Keyboard.I
+            if QtKeycode == QtKey.Key_J:
+                return Keyboard.J
+            if QtKeycode == QtKey.Key_K:
+                return Keyboard.K
+            if QtKeycode == QtKey.Key_L:
+                return Keyboard.L
+            if QtKeycode == QtKey.Key_M:
+                return Keyboard.M
+            if QtKeycode == QtKey.Key_N:
+                return Keyboard.N
+            if QtKeycode == QtKey.Key_O:
+                return Keyboard.O
+            if QtKeycode == QtKey.Key_P:
+                return Keyboard.P
+            if QtKeycode == QtKey.Key_Q:
+                return Keyboard.Q
+            if QtKeycode == QtKey.Key_R:
+                return Keyboard.R
+            if QtKeycode == QtKey.Key_S:
+                return Keyboard.S
+            if QtKeycode == QtKey.Key_T:
+                return Keyboard.T
+            if QtKeycode == QtKey.Key_U:
+                return Keyboard.U
+            if QtKeycode == QtKey.Key_V:
+                return Keyboard.V
+            if QtKeycode == QtKey.Key_W:
+                return Keyboard.W
+            if QtKeycode == QtKey.Key_X:
+                return Keyboard.X
+            if QtKeycode == QtKey.Key_Y:
+                return Keyboard.Y
+            if QtKeycode == QtKey.Key_Z:
+                return Keyboard.Z
+
+            if QtKeycode == QtKey.Key_F1:
+                return Keyboard.F1
+            if QtKeycode == QtKey.Key_F2:
+                return Keyboard.F2
+            if QtKeycode == QtKey.Key_F3:
+                return Keyboard.F3
+            if QtKeycode == QtKey.Key_F4:
+                return Keyboard.F4
+            if QtKeycode == QtKey.Key_F5:
+                return Keyboard.F5
+            if QtKeycode == QtKey.Key_F6:
+                return Keyboard.F6
+            if QtKeycode == QtKey.Key_F7:
+                return Keyboard.F7
+            if QtKeycode == QtKey.Key_F8:
+                return Keyboard.F8
+            if QtKeycode == QtKey.Key_F9:
+                return Keyboard.F9
+            if QtKeycode == QtKey.Key_F10:
+                return Keyboard.F10
+            if QtKeycode == QtKey.Key_F11:
+                return Keyboard.F11
+            if QtKeycode == QtKey.Key_F12:
+                return Keyboard.F12
+            if QtKeycode == QtKey.Key_F13:
+                return Keyboard.F13
+            if QtKeycode == QtKey.Key_F14:
+                return Keyboard.F14
+            if QtKeycode == QtKey.Key_F15:
+                return Keyboard.F15
+
+            if QtKeycode == QtKey.Key_NumLock:
+                return uint(144)
+
+            if QtKeycode in {QtKey.Key_Semicolon, QtKey.Key_Colon}:
+                return Keyboard.SEMICOLON
+            if QtKeycode in {QtKey.Key_Equal, QtKey.Key_Plus}:
+                return Keyboard.EQUAL
+            if QtKeycode in {QtKey.Key_Comma, QtKey.Key_Less}:
+                return Keyboard.COMMA
+            if QtKeycode in {QtKey.Key_Minus, QtKey.Key_Underscore}:
+                return Keyboard.MINUS
+            if QtKeycode in {QtKey.Key_Period, QtKey.Key_Greater}:
+                return Keyboard.PERIOD
+            if QtKeycode in {QtKey.Key_Slash, QtKey.Key_Question}:
+                return Keyboard.SLASH
+            if QtKeycode in {QtKey.Key_QuoteLeft, QtKey.Key_AsciiTilde}:
+                return Keyboard.BACKQUOTE
+
+            if QtKeycode in {QtKey.Key_BracketLeft, QtKey.Key_BraceLeft}:
+                return Keyboard.LEFTBRACKET
+            if QtKeycode in {QtKey.Key_Backslash, QtKey.Key_Bar}:
+                return Keyboard.BACKSLASH
+            if QtKeycode in {QtKey.Key_BracketRight, QtKey.Key_BraceRight}:
+                return Keyboard.RIGHTBRACKET
+            if QtKeycode in {QtKey.Key_Apostraphe, QtKey.Key_QuoteDbl}:
+                return Keyboard.QUOTE
+
+            if QtKeycode == QtKey.Key_Red:
+                return Keyboard.RED
+            if QtKeycode == QtKey.Key_Greem:
+                return Keyboard.GREEN
+            if QtKeycode == QtKey.Key_Yellow:
+                return Keyboard.YELLOW
+            if QtKeycode == QtKey.Key_Blue:
+                return Keyboard.BLUE
+            if QtKeycode == QtKey.Key_ChannelUp:
+                return Keyboard.CHANNEL_UP
+            if QtKeycode == QtKey.Key_ChannelDown:
+                return Keyboard.CHANNEL_DOWN
+            if QtKeycode == QtKey.Key_MediaRecord:
+                return Keyboard.RECORD
+            # TODO: Should this be Key.Key_Play instead?
+            if QtKeycode == QtKey.Key_MediaPlay:
+                return Keyboard.PLAY
+            if QtKeycode == QtKey.Key_MediaPause:
+                return Keyboard.PAUSE
+            # TODO: Should this be Key.Key_Stop instead?
+            if QtKeycode == QtKey.Key_MediaStop:
+                return Keyboard.STOP
+            # TODO
+            # FAST_FORWARD = uint(0x0100000A)
+            # REWIND = uint(0x0100000B)
+            # SKIP_FORWARD = uint(0x0100000C)
+            # SKIP_BACKWARD = uint(0x0100000D)
+            # NEXT = uint(0x0100000E)
+            # PREVIOUS = uint(0x0100000F)
+            # LIVE = uint(0x01000010)
+            # LAST = uint(0x01000011)
+            # MENU = uint(0x01000012)
+            if QtKeycode == QtKey.Key_Info:
+                return Keyboard.INFO
+            if QtKeycode == QtKey.Key_Guide:
+                return Keyboard.GUIDE
+            if QtKeycode == QtKey.Key_Exit:
+                return Keyboard.EXIT
+            # BACK = uint(0x01000016)
+            # AUDIO = uint(0x01000017)
+            if QtKeycode == QtKey.Key_Subtitle:
+                return Keyboard.SUBTITLE
+            # TODO
+            # DVR = uint(0x01000019)
+            # VOD = uint(0x0100001A)
+            # INPUT = uint(0x0100001B)
+            # SETUP = uint(0x0100001C)
+            # HELP = uint(0x0100001D)
+            # MASTER_SHELL = uint(0x0100001E)
+            if QtKeycode == QtKey.Key_Search:
+                return Keyboard.SEARCH
+            if QtKeycode == QtKey.Key_MediaTogglePlayPause:
+                return Keyboard.PLAY_PAUSE
+
+            # Unknown keys get 0
+            # TODO: Determine what flash player does here
+            return 0
+
+        def GetKeyboardEvent(event):
+            QtEventType = event.type()
+            QtModifiers = event.modifiers()
+            isDarwin = as3state.platform == 'Darwin'
+
+            keyCode = _ToolkitEvent.GetKeyCode(event)
+
+            if keyCode == 0:
+                # TODO
+                return
+
+            _EventKeys.shiftKey = Boolean(QtModifiers & QtKeyboardModifier.ShiftModifier)
+
+            # Darwin: Ctrl or Command, Other: Ctrl
+            if isDarwin:
+                _EventKeys.ctrlKey = Boolean(QtModifiers & QtKeyboardModifier.ControlModifier) or Boolean(QtModifiers & QtKeyboardModifier.MetaModifier)
+            else:
+                _EventKeys.ctrlKey = Boolean(QtModifiers & QtKeyboardModifier.ControlModifier)
+
+            # Not Darwin: Alt
+            if isDarwin:
+                _EventKeys.altKey = false
+            else:
+                _EventKeys.altKey = Boolean(QtModifiers & QtKeyboardModifier.AltModifier)
+
+            if isDarwin:
+                _EventKeys.controlKey = Boolean(QtModifiers & QtKeyboardModifier.MetaModifier)
+            else:
+                _EventKeys.controlKey = Boolean(QtModifiers & QtKeyboardModifier.ControlModifier)
+
+            # Darwin only: Command
+            if isDarwin:
+                _EventKeys.commandKey = Boolean(QtModifiers & QtKeyboardModifier.ControlModifier)
+            else:
+                _EventKeys.commandKey = false
+
+            charCode = _EventHelpers.GetCharCode(keyCode)
+
+            if False:  # TODO
+                keyLocation = KeyLocation.LEFT
+            elif False:  # TODO
+                keyLocation = KeyLocation.RIGHT
+            elif QtModifiers & QtKeyboardModifier.KeypadModifier:
+                keyLocation = KeyLocation.NUM_PAD
+            elif False:  # TODO
+                keyLocation = KeyLocation.D_PAD
+            else:
+                keyLocation = KeyLocation.STANDARD
+
+            if QtEventType == 6:
+                return _EventHelpers._ConstructKeyboardEvent(KeyboardEvent.KEY_DOWN, true, true, charCode, keyCode, keyLocation)
+            if QtEventType == 7:
+                return _EventHelpers._ConstructKeyboardEvent(KeyboardEvent.KEY_UP, true, false, charCode, keyCode, keyLocation)
+
+        def GetMouseEvent(event):
+            raise NotImplementedError
+            localX = Number.NaN  # TODO
+            localY = Number.NaN  # TODO
+            relatedObject = null  # TODO
+            buttonDown = false  # TODO
+            delta = 0  # TODO
+            clickCount = 0  # TODO
+            ...
+
+    class _ToolkitApplication(QApplication):
+        # NOTE: Investigate QApplication.closeAllWindows()
+        def __init__(self):
+            super().__init__([])
+
+        def beginEventLoop(self):
+            self.exec()
+
+        def endEventLoop(self):
+            # NOTE: Exit returns a status code
+            self.exit()
+
+    class _as3lib_AboutWindow(QWidget):
+        @property
+        def isOpen(self):
+            return self.isVisible()
+
+        def __init__(self):
+            # TODO: investigate QStyle
+            super().__init__()
+
+            self.setFixedSize(350, 155)
+            self.setWindowTitle('About as3lib')
+
+            self.message = QLabel(self)
+            self.message.setGeometry(5, 5, 340, 110)
+            self.message.setText(f'as3lib version: {as3state.__version__}\nReported flash version: {as3state.flashVersion}\nDebug mode: {as3state.as3DebugEnable}')
+            self.message.setAlignment(QtEnums.AlignmentFlag.AlignLeft | QtEnums.AlignmentFlag.AlignTop)
+            self.message.setFont(QFont('default', 10))
+
+            self.okbutton = QPushButton(self)
+            self.okbutton.setGeometry(299, 115, 29, 29)
+            self.okbutton.setText('Ok')
+            # TODO: Bind click to self.close
+
+        def open(self, *e):
+            if self.isOpen:
+                # TODO
+                # self.toplevel.lift()
+                return
+
+            self.show()
+
+        def close(self):
+            QWidget.hide(self)
+
+else:
+    raise NotImplementedError(f'Toolkit "{as3state.toolkit}"')
 
 
 # Interfaces
