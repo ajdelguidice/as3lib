@@ -142,6 +142,38 @@ def setHeaderInfo(swfVersion, frameRate, viewportWidth, viewportHeight):
     as3state.viewportHeight = viewportHeight
 
 
+def callScriptEntry(script):
+    # INTERNAL: Function which calls a script's entry function.
+
+    callName = os.path.basename(script.__file__).split('.')[0]
+    if hasattr(script, callName):
+        getattr(script, callName)()
+
+
+def callScriptEntry_Main(script):
+    # INTERNAL: Same as callScriptEntry but for the main script.
+    #           If as3lib is ever able to load scripts like
+    #           "python -m as3lib <scriptname>", this is the function that
+    #           would be used for that.
+    callScriptEntry(script)
+    if as3state.nativeApplication.openedWindows.length:
+        as3state.nativeApplication._toolkitApplication.beginEventLoop()
+
+
+def Main():
+    '''
+    Function called to initialise the main script of single script
+    applications. This must be called by the applicationUse like this:
+
+    ```
+    if __name__ == '__main__':
+        as3lib.Main()
+    ```
+    '''
+    import __main__
+    callScriptEntry_Main(__main__)
+
+
 __all__ = (
     'true',
     'false',
@@ -203,5 +235,7 @@ __all__ = (
     'DisableDebug',
     'isValidDirectory',
     'setDataDirectory',
-    'setHeaderInfo'
+    'setHeaderInfo',
+
+    'Main'
 )
