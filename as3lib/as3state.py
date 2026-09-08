@@ -9,7 +9,7 @@ displayserver = None  # x11 or wayland (linux), x11 or native (darwin)
 librarydirectory = None  # full path to as3lib (this library)
 startTime = None  # logs start time for flash.utils.getTimer
 printOnce = []  # Implementation detail of helpers.printOnce
-toolkit = 'Tk'  # The toolkit to use for GUI. Tk or Qt
+toolkit = None  # The toolkit to use for GUI. Tk or Qt (Currently does nothing)
 
 # initcheck
 initdone = False  # Variable to make sure this module has initialised

@@ -43,6 +43,7 @@ def Load():
             'dependenciesPassed': bool(temp.get('dependenciesPassed', False)),
             'addedFeatures': bool(temp.get('addedFeatures', False)),
             'flashVersion': tuple(temp.get('flashVersion', (32, 0, 0, 371))),
+            'GUIToolkit': temp.get('GUIToolkit', 'Tk'),
             'mm.cfg': {
                 'ErrorReportingEnable': bool(tempmm.get('ErrorReportingEnable', False)),
                 'MaxWarnings': int(tempmm.get('MaxWarnings', 100)),
@@ -58,6 +59,7 @@ def Load():
             'dependenciesPassed': False,
             'addedFeatures': False,
             'flashVersion': (32, 0, 0, 371),  # I chose this version because it was the last version of flash before adobe's timebomb
+            'GUIToolkit': 'Tk',
             'mm.cfg': {
                 'ErrorReportingEnable': False,
                 'MaxWarnings': 100,
@@ -99,6 +101,7 @@ def Load():
                 'dependenciesPassed': False,
                 'addedFeatures': False,
                 'flashVersion': (32, 0, 0, 371),
+                'GUIToolkit': 'Tk',
                 'mm.cfg': {
                     'ErrorReportingEnable': oldcfg.getboolean('mm.cfg', 'ErrorReportingEnable', fallback=False),
                     'MaxWarnings': 100,  # Reset value because I messed up the type
@@ -113,6 +116,11 @@ def Load():
     as3state.addedFeatures = cfg['addedFeatures']
     as3state.hasDependencies = True if cfg['dependenciesPassed'] and cfg['version'] == __version__ else _dependencyCheck()
     as3state.flashVersion = cfg['flashVersion']
+    if cfg['GUIToolkit'] in {'Tk', 'Qt'}:
+        as3state.toolkit = cfg['GUIToolkit']
+    else:
+        print('[as3lib] Info: Using default GUI Toolkit')
+        as3state.toolkit = 'Tk'
     as3state.ErrorReportingEnable = cfg['mm.cfg']['ErrorReportingEnable']
     as3state.MaxWarnings = cfg['mm.cfg']['MaxWarnings']
     as3state.TraceOutputFileEnable = cfg['mm.cfg']['TraceOutputFileEnable']
@@ -133,6 +141,7 @@ def Save(saveAnyways: bool = False):
         'dependenciesPassed': as3state.hasDependencies,
         'addedFeatures': as3state.addedFeatures,
         'flashVersion': as3state.flashVersion,
+        'GUIToolkit': as3state.toolkit,
         'mm.cfg': {
             'ErrorReportingEnable': as3state.ErrorReportingEnable,
             'MaxWarnings': as3state.MaxWarnings,
