@@ -1,5 +1,6 @@
 # Temporary interface to help figure things out. A bit slow when too many things are defined.
 from as3lib import as3state, Error, isXMLName
+from as3lib.helpers import printOnce
 from functools import partial
 from io import BytesIO
 import PIL.Image
@@ -1143,6 +1144,7 @@ class itkWindow(tkinter.Toplevel):
         self.minsize(int(w), int(h))
 
     def mainloop(self):
+        printOnce('DeprecationWarning: interface_tk.itkWindow.mainloop is deprecated and will be removed in version 15. Use as3lib.Main instead.')
         as3state.nativeApplication._toolkitApplication.mainloop()
 
     def _close(self):
