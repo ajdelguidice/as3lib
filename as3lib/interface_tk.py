@@ -14,6 +14,10 @@ else:
     from as3lib import cmath
 
 
+if as3state.toolkit != 'Tk':
+    raise Error('as3lib must be initialised with "Tk" as the GUI toolkit')
+
+
 def _idGen():
     i = 0
     while True:
