@@ -2,6 +2,21 @@
 
 A partial implementation of ActionScript 3 and the adobe flash api in python. This project is developed for the purpose of making game porting easier and is currently developed by one person.
 
+## Usage
+
+For applications that are contained in a single script (not including its dependencies), initialisation should be done like this:
+```
+import as3lib
+
+...  # Code goes here
+
+if __name__ == '__main__':
+    as3lib.Main()
+```
+Doing this will call the scrip's entry point (EX: a script with name "example.py" has an entry point of "example") and start the GUI event loop.
+
+Multi-file applications, and applications which have a similar structure to flash applications are not yet handled.
+
 ## Notes
 
 - If you want to run an swf files, use <a href="https://ruffle.rs">ruffle</a> instead.
