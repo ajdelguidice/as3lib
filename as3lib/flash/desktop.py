@@ -337,8 +337,8 @@ class _EventHelpers:
                              modifiers.commandKey)
 
     def _ConstructMouseEvent(type, bubbles, cancelable, localX, localY,
-                             relatedObject, buttonDown, delta, clickCount):
-        modifiers = as3state.nativeApplication._toolkitApplication.getCurrentModifiers()
+                             relatedObject, buttonDown, delta, clickCount,
+                             modifiers):
         return MouseEvent(type, bubbles, cancelable, localX, localY,
                           relatedObject, modifiers.ctrlKey, modifiers.altKey,
                           modifiers.shiftKey, buttonDown, delta,
@@ -681,18 +681,18 @@ if as3state.toolkit == 'Tk':
 
             if event.type == tkinter.EventType.ButtonPress:
                 if event.num == _TkMouse.LeftButton:
-                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
+                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount, _EventKeys)
                 if event.num == _TkMouse.MiddleButton:
-                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MIDDLE_MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
+                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MIDDLE_MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount, _EventKeys)
                 if event.num == _TkMouse.RightButton:
-                    return _EventHelpers._ConstructMouseEvent(MouseEvent.RIGHT_MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
+                    return _EventHelpers._ConstructMouseEvent(MouseEvent.RIGHT_MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount, _EventKeys)
             if event.type == tkinter.EventType.ButtonRelease:
                 if event.num == _TkMouse.LeftButton:
-                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
+                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount, _EventKeys)
                 if event.num == _TkMouse.MiddleButton:
-                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MIDDLE_MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
+                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MIDDLE_MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount, _EventKeys)
                 if event.num == _TkMouse.RightButton:
-                    return _EventHelpers._ConstructMouseEvent(MouseEvent.RIGHT_MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
+                    return _EventHelpers._ConstructMouseEvent(MouseEvent.RIGHT_MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount, _EventKeys)
 
     class _ToolkitApplication(tkinter.Tk):
         def __init__(self):
@@ -748,12 +748,12 @@ elif as3state.toolkit == 'Qt':
     printOnce('Warning: The PyQt6 backend is considered experimental and is not yet at feature parity with the Tk/Tcl backend.')
     from PyQt6.QtWidgets import QApplication, QLabel, QPushButton, QWidget
     from PyQt6.QtGui import QFont
-    from PyQt6.QtCore import Qt
+    from PyQt6.QtCore import QEvent, Qt
     QtKey = Qt.Key
     QtKeyboardModifier = Qt.KeyboardModifier
 
     class _ToolkitEvent:
-        def GetKeyCode(event):
+        def GetKeyCode(event: QEvent):
             isDarwin = as3state.platform == 'Darwin'
             QtKeycode = event.key()
             QtModifiers = event.modifiers()
@@ -871,7 +871,7 @@ elif as3state.toolkit == 'Qt':
                 return Keyboard.B
             if QtKeycode == QtKey.Key_C:
                 return Keyboard.C
-            if QtKeycode -- QtKey.Key_D:
+            if QtKeycode == QtKey.Key_D:
                 return Keyboard.D
             if QtKeycode == QtKey.Key_E:
                 return Keyboard.E
@@ -1065,7 +1065,7 @@ elif as3state.toolkit == 'Qt':
 
             return modifiers
 
-        def GetKeyboardEvent(event):
+        def GetKeyboardEvent(event: QEvent):
             QtEventType = event.type()
             QtModifiers = event.modifiers()
 
@@ -1095,29 +1095,43 @@ elif as3state.toolkit == 'Qt':
             if QtEventType == 7:
                 return _EventHelpers._ConstructKeyboardEvent(KeyboardEvent.KEY_UP, true, false, charCode, keyCode, keyLocation, modifiers)
 
-        def GetMouseEvent(event):
-            localX = Number.NaN  # TODO
-            localY = Number.NaN  # TODO
+        def GetMouseEvent(event: QEvent):
+            QtEventType = event.type()
+            QtModifiers = event.modifiers()
+            QtButton = event.button()
+
+            modifiers = _ToolkitEvent.GetModifiers(QtModifiers)
+
+            # NOTE: If the event is comming from a widget, event.position() is
+            #       a QPointF of the localX and localY
+            QtPosition = event.position()
+            localX = Number(QtPosition.x())
+            localY = Number(QtPosition.y())
+
             relatedObject = null  # TODO
             buttonDown = false  # TODO
-            delta = 0  # TODO
+            delta = 0  # NOTE: This is for scroll wheel. Down/Up events do not have this
             clickCount = 0  # TODO
 
-            if False:  # TODO
-                if False:  # TODO
-                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
-                if False:  # TODO
-                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MIDDLE_MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
-                if False:  # TODO
-                    return _EventHelpers._ConstructMouseEvent(MouseEvent.RIGHT_MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
-            if False:  # TODO
-                if False:  # TODO
-                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
-                if False:  # TODO
-                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MIDDLE_MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
-                if False:  # TODO
-                    return _EventHelpers._ConstructMouseEvent(MouseEvent.RIGHT_MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
-            raise NotImplementedError
+            # ButtonDown
+            if QtEventType == 2:
+                if QtButton == Qt.MouseButton.LeftButton:
+                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount, modifiers)
+                if QtButton == Qt.MouseButton.MiddleButton:
+                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MIDDLE_MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount, modifiers)
+                if QtButton == Qt.MouseButton.RightButton:
+                    return _EventHelpers._ConstructMouseEvent(MouseEvent.RIGHT_MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount, modifiers)
+            # ButtonUp
+            if QtEventType == 3:
+                if QtButton == Qt.MouseButton.LeftButton:
+                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount, modifiers)
+                if QtButton == Qt.MouseButton.MiddleButton:
+                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MIDDLE_MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount, modifiers)
+                if QtButton == Qt.MouseButton.RightButton:
+                    return _EventHelpers._ConstructMouseEvent(MouseEvent.RIGHT_MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount, modifiers)
+            # Double click
+            if QtEventType == 4:  # TODO
+                ...
 
     class _ToolkitApplication(QApplication):
         # NOTE: Investigate QApplication.closeAllWindows()
