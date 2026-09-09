@@ -748,9 +748,9 @@ elif as3state.toolkit == 'Qt':
     printOnce('Warning: The PyQt6 backend is considered experimental and is not yet at feature parity with the Tk/Tcl backend.')
     from PyQt6.QtWidgets import QApplication, QLabel, QPushButton, QWidget
     from PyQt6.QtGui import QFont
-    from PyQt6.QtCore import Qt as QtEnums
-    QtKey = QtEnums.Key
-    QtKeyboardModifier = QtEnums.KeyboardModifier
+    from PyQt6.QtCore import Qt
+    QtKey = Qt.Key
+    QtKeyboardModifier = Qt.KeyboardModifier
 
     class _ToolkitEvent:
         def GetKeyCode(event):
@@ -1149,7 +1149,7 @@ elif as3state.toolkit == 'Qt':
             self.message = QLabel(self)
             self.message.setGeometry(5, 5, 340, 110)
             self.message.setText(f'as3lib version: {as3state.__version__}\nReported flash version: {as3state.flashVersion}\nDebug mode: {as3state.as3DebugEnable}')
-            self.message.setAlignment(QtEnums.AlignmentFlag.AlignLeft | QtEnums.AlignmentFlag.AlignTop)
+            self.message.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
             self.message.setFont(QFont('default', 10))
 
             self.okbutton = QPushButton(self)
