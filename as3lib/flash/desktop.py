@@ -1096,6 +1096,19 @@ elif as3state.toolkit == 'Qt':
                 return _EventHelpers._ConstructKeyboardEvent(KeyboardEvent.KEY_UP, true, false, charCode, keyCode, keyLocation, modifiers)
 
         def GetMouseEvent(event: QEvent):
+            # TODO: MouseEvent.CLICK
+            # TODO: MouseEvent.CONTEXT_MENU
+            # TODO: MouseEvent.DOUBLE_CLICK
+            # TODO: MouseEvent.MIDDLE_CLICK
+            # TODO: MouseEvent.MOUSE_MOVE
+            # TODO: MouseEvent.MOUSE_OUT
+            # TODO: MouseEvent.MOUSE_OVER
+            # TODO: MouseEvent.MOUSE_WHEEL
+            # TODO: MouseEvent.RELEASE_OUTSIDE
+            # TODO: MouseEvent.RIGHT_CLICK
+            # TODO: MouseEvent.ROLL_OUT
+            # TODO: MouseEvent.ROLL_OVER
+
             QtEventType = event.type()
             QtModifiers = event.modifiers()
             QtButton = event.button()
@@ -1108,13 +1121,21 @@ elif as3state.toolkit == 'Qt':
             localX = Number(QtPosition.x())
             localY = Number(QtPosition.y())
 
-            relatedObject = null  # TODO
-            buttonDown = false  # TODO
-            delta = 0  # NOTE: This is for scroll wheel. Down/Up events do not have this
+            relatedObject = null  # TODO: Only used for MOUSE_OUT, MOUSE_OVER, ROLL_OUT, and ROLL_OVER
+            delta = 0  # TODO: Only for MOUSE_WHEEL
             clickCount = 0  # TODO
 
+            # If primary button is pressed
+            # NOTE: Always false for CLICK, DOUBLE_CLICK, MIDDLE_CLICK, RIGHT_CLICK, RELEASE_OUTSIDE
+            buttonDown = Boolean(event.buttons() & Qt.MouseButton.LeftButton)
+
             # ButtonDown
-            if QtEventType == 2:
+            # NOTE: QtEventType == 4 is Qt's doubleClick but flash handles it
+            #       differently so treat it like a regular click and have
+            #       special handling elsewhere. (Qt replaces MouseDown with
+            #       the double click type, flash dispatches it after MouseUp
+            #       instead of the CLICK event)
+            if QtEventType in {2, 4}:
                 if QtButton == Qt.MouseButton.LeftButton:
                     return _EventHelpers._ConstructMouseEvent(MouseEvent.MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount, modifiers)
                 if QtButton == Qt.MouseButton.MiddleButton:
@@ -1129,9 +1150,6 @@ elif as3state.toolkit == 'Qt':
                     return _EventHelpers._ConstructMouseEvent(MouseEvent.MIDDLE_MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount, modifiers)
                 if QtButton == Qt.MouseButton.RightButton:
                     return _EventHelpers._ConstructMouseEvent(MouseEvent.RIGHT_MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount, modifiers)
-            # Double click
-            if QtEventType == 4:  # TODO
-                ...
 
     class _ToolkitApplication(QApplication):
         # NOTE: Investigate QApplication.closeAllWindows()
