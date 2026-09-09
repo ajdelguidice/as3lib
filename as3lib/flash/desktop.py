@@ -12,19 +12,11 @@ import sys
 import platform
 
 
-class _EventKeys:
-    shiftKey = false
-    ctrlKey = false
-    altKey = false
-    controlKey = false
-    commandKey = false
-
-
 class _EventHelpers:
-    def GetCharCode(keyCode):
+    def GetCharCode(keyCode, modifiers):
         # NOTE: All charCodes are based on the US_QWERTY layout. This is intentional
         # TODO: Using shiftPressed isn't always correct
-        isShiftPressed = _EventKeys.shiftPressed
+        isShiftPressed = modifiers.shiftPressed
 
         if keyCode == Keyboard.BACKSPACE:
             return uint(8)
@@ -337,18 +329,20 @@ class _EventHelpers:
         # NOTE: Ruffle does the same here for keys with no charCode
         return uint(0)
 
-    def _ConstructKeyboardEvent(type, bubbles, cancelable, charCode, keyCode, keyLocation):
+    def _ConstructKeyboardEvent(type, bubbles, cancelable, charCode, keyCode,
+                                keyLocation, modifiers):
         return KeyboardEvent(type, bubbles, cancelable, charCode, keyCode,
-                             keyLocation, _EventKeys.ctrlKey,
-                             _EventKeys.altKey, _EventKeys.shiftKey,
-                             _EventKeys.controlKey, _EventKeys.commandKey)
+                             keyLocation, modifiers.ctrlKey, modifiers.altKey,
+                             modifiers.shiftKey, modifiers.controlKey,
+                             modifiers.commandKey)
 
     def _ConstructMouseEvent(type, bubbles, cancelable, localX, localY,
                              relatedObject, buttonDown, delta, clickCount):
+        modifiers = as3state.nativeApplication._toolkitApplication.getCurrentModifiers()
         return MouseEvent(type, bubbles, cancelable, localX, localY,
-                          relatedObject, _EventKeys.ctrlKey,
-                          _EventKeys.altKey, _EventKeys.shiftKey, buttonDown,
-                          delta, _EventKeys.commandKey, _EventKeys.controlKey,
+                          relatedObject, modifiers.ctrlKey, modifiers.altKey,
+                          modifiers.shiftKey, buttonDown, delta,
+                          modifiers.commandKey, modifiers.controlKey,
                           clickCount)
 
 
@@ -366,6 +360,13 @@ if as3state.toolkit == 'Tk':
             LeftButton = 1
             MiddleButton = 2
             RightButton = 3
+
+    class _EventKeys:
+        shiftKey = false
+        ctrlKey = false
+        altKey = false
+        controlKey = false
+        commandKey = false
 
     class _ToolkitEvent:
         def GetKeyCode(event):
@@ -653,14 +654,14 @@ if as3state.toolkit == 'Tk':
 
             _EventKeys.shiftKey = false  # TODO
 
-            charCode = _EventHelpers.GetCharCode(keyCode)
+            charCode = _EventHelpers.GetCharCode(keyCode, _EventKeys)
 
             keyLocation = KeyLocation.STANDARD  # TODO
 
             if event.type == tkinter.EventType.KeyPress:
-                return _EventHelpers._ConstructKeyboardEvent(KeyboardEvent.KEY_DOWN, true, true, charCode, keyCode, keyLocation)
+                return _EventHelpers._ConstructKeyboardEvent(KeyboardEvent.KEY_DOWN, true, true, charCode, keyCode, keyLocation, _EventKeys)
             if event.type == tkinter.EventType.KeyRelease:
-                return _EventHelpers._ConstructKeyboardEvent(KeyboardEvent.KEY_UP, true, false, charCode, keyCode, keyLocation)
+                return _EventHelpers._ConstructKeyboardEvent(KeyboardEvent.KEY_UP, true, false, charCode, keyCode, keyLocation, _EventKeys)
 
         def GetMouseButton(event):
             if event.num == _TkMouse.LeftButton:
@@ -677,6 +678,7 @@ if as3state.toolkit == 'Tk':
             buttonDown = false  # TODO
             delta = 0  # TODO
             clickCount = 0  # TODO
+
             if event.type == tkinter.EventType.ButtonPress:
                 if event.num == _TkMouse.LeftButton:
                     return _EventHelpers._ConstructMouseEvent(MouseEvent.MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
@@ -703,6 +705,9 @@ if as3state.toolkit == 'Tk':
 
         def endEventLoop(self):
             self.destroy()
+
+        def getCurrentModifiers(self):
+            return _EventKeys
 
         def _temp_handle_keys(self, event):
             print(_ToolkitEvent.GetKeyCode(event))
@@ -1029,10 +1034,42 @@ elif as3state.toolkit == 'Qt':
             # TODO: Determine what flash player does here
             return 0
 
+        def GetModifiers(QtModifiers):
+            modifiers = Object()
+            isDarwin = as3state.platform == 'Darwin'
+
+            modifiers.shiftKey = Boolean(QtModifiers & QtKeyboardModifier.ShiftModifier)
+
+            # Darwin: Ctrl or Command, Other: Ctrl
+            if isDarwin:
+                modifiers.ctrlKey = Boolean(QtModifiers & QtKeyboardModifier.ControlModifier) or Boolean(QtModifiers & QtKeyboardModifier.MetaModifier)
+            else:
+                modifiers.ctrlKey = Boolean(QtModifiers & QtKeyboardModifier.ControlModifier)
+
+            # Not Darwin: Alt
+            if isDarwin:
+                modifiers.altKey = false
+            else:
+                modifiers.altKey = Boolean(QtModifiers & QtKeyboardModifier.AltModifier)
+
+            if isDarwin:
+                modifiers.controlKey = Boolean(QtModifiers & QtKeyboardModifier.MetaModifier)
+            else:
+                modifiers.controlKey = Boolean(QtModifiers & QtKeyboardModifier.ControlModifier)
+
+            # Darwin only: Command
+            if isDarwin:
+                modifiers.commandKey = Boolean(QtModifiers & QtKeyboardModifier.ControlModifier)
+            else:
+                modifiers.commandKey = false
+
+            return modifiers
+
         def GetKeyboardEvent(event):
             QtEventType = event.type()
             QtModifiers = event.modifiers()
-            isDarwin = as3state.platform == 'Darwin'
+
+            modifiers = _ToolkitEvent.GetModifiers(QtModifiers)
 
             keyCode = _ToolkitEvent.GetKeyCode(event)
 
@@ -1040,32 +1077,7 @@ elif as3state.toolkit == 'Qt':
                 # TODO
                 return
 
-            _EventKeys.shiftKey = Boolean(QtModifiers & QtKeyboardModifier.ShiftModifier)
-
-            # Darwin: Ctrl or Command, Other: Ctrl
-            if isDarwin:
-                _EventKeys.ctrlKey = Boolean(QtModifiers & QtKeyboardModifier.ControlModifier) or Boolean(QtModifiers & QtKeyboardModifier.MetaModifier)
-            else:
-                _EventKeys.ctrlKey = Boolean(QtModifiers & QtKeyboardModifier.ControlModifier)
-
-            # Not Darwin: Alt
-            if isDarwin:
-                _EventKeys.altKey = false
-            else:
-                _EventKeys.altKey = Boolean(QtModifiers & QtKeyboardModifier.AltModifier)
-
-            if isDarwin:
-                _EventKeys.controlKey = Boolean(QtModifiers & QtKeyboardModifier.MetaModifier)
-            else:
-                _EventKeys.controlKey = Boolean(QtModifiers & QtKeyboardModifier.ControlModifier)
-
-            # Darwin only: Command
-            if isDarwin:
-                _EventKeys.commandKey = Boolean(QtModifiers & QtKeyboardModifier.ControlModifier)
-            else:
-                _EventKeys.commandKey = false
-
-            charCode = _EventHelpers.GetCharCode(keyCode)
+            charCode = _EventHelpers.GetCharCode(keyCode, modifiers)
 
             if False:  # TODO
                 keyLocation = KeyLocation.LEFT
@@ -1079,19 +1091,33 @@ elif as3state.toolkit == 'Qt':
                 keyLocation = KeyLocation.STANDARD
 
             if QtEventType == 6:
-                return _EventHelpers._ConstructKeyboardEvent(KeyboardEvent.KEY_DOWN, true, true, charCode, keyCode, keyLocation)
+                return _EventHelpers._ConstructKeyboardEvent(KeyboardEvent.KEY_DOWN, true, true, charCode, keyCode, keyLocation, modifiers)
             if QtEventType == 7:
-                return _EventHelpers._ConstructKeyboardEvent(KeyboardEvent.KEY_UP, true, false, charCode, keyCode, keyLocation)
+                return _EventHelpers._ConstructKeyboardEvent(KeyboardEvent.KEY_UP, true, false, charCode, keyCode, keyLocation, modifiers)
 
         def GetMouseEvent(event):
-            raise NotImplementedError
             localX = Number.NaN  # TODO
             localY = Number.NaN  # TODO
             relatedObject = null  # TODO
             buttonDown = false  # TODO
             delta = 0  # TODO
             clickCount = 0  # TODO
-            ...
+
+            if False:  # TODO
+                if False:  # TODO
+                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
+                if False:  # TODO
+                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MIDDLE_MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
+                if False:  # TODO
+                    return _EventHelpers._ConstructMouseEvent(MouseEvent.RIGHT_MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
+            if False:  # TODO
+                if False:  # TODO
+                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
+                if False:  # TODO
+                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MIDDLE_MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
+                if False:  # TODO
+                    return _EventHelpers._ConstructMouseEvent(MouseEvent.RIGHT_MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount)
+            raise NotImplementedError
 
     class _ToolkitApplication(QApplication):
         # NOTE: Investigate QApplication.closeAllWindows()
@@ -1104,6 +1130,9 @@ elif as3state.toolkit == 'Qt':
         def endEventLoop(self):
             # NOTE: Exit returns a status code
             self.exit()
+
+        def getCurrentModifiers(self):
+            return _ToolkitEvent.GetModifiers(self.queryKeyboardModifiers())
 
     class _as3lib_AboutWindow(QWidget):
         @property
