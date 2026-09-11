@@ -29,7 +29,7 @@ Multi-file applications, and applications which have a similar structure to flas
 
 This project is currently transitioning to a different graphical toolkit (most of the graphical components aren't implemented yet so it shouldn't matter anyway) so library internals will change drastically and things may be slightly broken until the transition is finished. Tk/Tcl (the current toolkit) was just inadequet for this usecase. The two toolkit being considered are Qt6 (PyQt6) and Gtk4 (PyGObject).
 
-Graphical toolkit changes MUST be done before importing this library and currently can only be done by editing as3lib.toml directly.
+Graphical toolkit switching MUST be done before importing this library and currently can only be done by editing as3lib.toml directly.
 
 ## Requirements
 
