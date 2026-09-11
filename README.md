@@ -1,6 +1,8 @@
 # python-as3lib
 
-A partial implementation of ActionScript 3 and the adobe flash api in python. This project is developed for the purpose of making game porting easier and is currently developed by one person.
+A partial implementation of ActionScript 3 and the Adobe Flash api in python. This project is meant as a way to make porting applications easier, not an interpreter or Flash Player runtime. If you need one of those, consider using <a href="https://ruffle.rs">ruffle</a> instead.
+
+This project is currently developed by one person. I am always open to contributions if you are interested (no AI please, this is a hobby project).
 
 ## Usage
 
@@ -19,10 +21,12 @@ Multi-file applications, and applications which have a similar structure to flas
 
 ## Notes
 
-- If you want to run an swf files, use <a href="https://ruffle.rs">ruffle</a> instead.
+- Versioning of this library is a little bit weird up until version 12 because the X.Y.Z was being used. The versioning notation has since dropped the X.Y part because they were never used. All documentation and references use the new notation even for older releases.
 - Some stuff will be impossible to implement in python because <a href="https://docs.python.org/3/glossary.html#term-global-interpreter-lock">python is a fish</a>.
+- Anything that was originally named "global" in AS3 has been renamed to "global_" because global is a keyword in python.
 - Undocumented things can not be implemented unless I am informed about them.
-- Versions of this library before 6 are broken on windows.
+- Versions of this library before 6 are broken on windows because I did not have a proper test setup at that time.
+- Darwin (MacOS) is completely untested as I do not have an apple device to test on.
 - interface_tk is a testing module, it does not function like actionscript and is only there to work things out. Do not expect consistency between versions and do not expect it to be kept around.
 
 ## Notes on the Graphical Toolkit
