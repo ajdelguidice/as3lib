@@ -19,6 +19,13 @@ Doing this will call the script's entry point (EX: a script with name "example.p
 
 Multi-file applications, and applications which have a similar structure to flash applications are not yet handled.
 
+## Requirements
+
+> <a href="https://pypi.org/project/Pillow">Pillow</a>
+> <br><a href="https://pypi.org/project/tkhtmlview">tkhtmlview</a>
+> <br><a href="https://pypi.org/project/tomli/">tomli</a> (python < 3.11)
+> <br><a href="https://pypi.org/project/as3lib-miniAMF/">as3lib-miniAMF</a>
+
 ## Notes
 
 - Versioning of this library is a little bit weird up until version 12 because the X.Y.Z was being used. The versioning notation has since dropped the X.Y part because they were never used. All documentation and references use the new notation even for older releases.
@@ -34,13 +41,6 @@ Multi-file applications, and applications which have a similar structure to flas
 This project is currently transitioning to a different graphical toolkit (most of the graphical components aren't implemented yet so it shouldn't matter anyway) so library internals will change drastically and things may be slightly broken until the transition is finished. Tk/Tcl (the current toolkit) was just inadequet for this usecase. The two toolkit being considered are Qt6 (PyQt6) and Gtk4 (PyGObject).
 
 Graphical toolkit switching MUST be done before importing this library and currently can only be done by editing as3lib.toml directly.
-
-## Requirements
-
-> <a href="https://pypi.org/project/Pillow">Pillow</a>
-> <br><a href="https://pypi.org/project/tkhtmlview">tkhtmlview</a>
-> <br><a href="https://pypi.org/project/tomli/">tomli</a> (python < 3.11)
-> <br><a href="https://pypi.org/project/as3lib-miniAMF/">as3lib-miniAMF</a>
 
 ## Config Files
 
