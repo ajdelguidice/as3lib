@@ -4,6 +4,13 @@ A partial implementation of ActionScript 3 and the Adobe Flash api in python. Th
 
 This project is currently developed by one person. I am always open to contributions if you are interested (no AI please, this is a hobby project).
 
+## Requirements
+
+> <a href="https://pypi.org/project/Pillow">Pillow</a>
+> <br><a href="https://pypi.org/project/tkhtmlview">tkhtmlview</a>
+> <br><a href="https://pypi.org/project/tomli/">tomli</a> (python < 3.11)
+> <br><a href="https://pypi.org/project/as3lib-miniAMF/">as3lib-miniAMF</a>
+
 ## Usage
 
 For applications that are contained in a single script (not including its dependencies), initialisation should be done like this:
@@ -18,13 +25,6 @@ if __name__ == '__main__':
 Doing this will call the script's entry point (EX: a script with name "example.py" has an entry point of "example") and start the GUI event loop if the application needs it.
 
 Multi-file applications, and applications which have a similar structure to flash applications are not yet handled.
-
-## Requirements
-
-> <a href="https://pypi.org/project/Pillow">Pillow</a>
-> <br><a href="https://pypi.org/project/tkhtmlview">tkhtmlview</a>
-> <br><a href="https://pypi.org/project/tomli/">tomli</a> (python < 3.11)
-> <br><a href="https://pypi.org/project/as3lib-miniAMF/">as3lib-miniAMF</a>
 
 ## Notes
 
