@@ -50,7 +50,7 @@ Graphical toolkit switching MUST be done before importing this library and curre
 
 <b><u>DEPRECATED</u> &lt;library-directory&gt;/as3lib.cfg</b> - The config file used by version 11.
 
-<b><u>DEPRECATED</u> &lt;library-directory&gt;/wayland.cfg</b> - Generated on versions before 11 to hold the values that can not be fetched automatically on wayland (linux).
+<b><u>DEPRECATED</u> &lt;library-directory&gt;/wayland.cfg</b> - Generated on versions before 11 to hold the values that weren't fetched automatically on wayland (linux).
 
 ## License
 
