@@ -18,26 +18,6 @@ def _winNameGen():
 _windowNameGenerator = _winNameGen()
 
 
-class as3totk:
-    def anchors(flashalign: str):
-        if flashalign == 'B':
-            return 's'
-        if flashalign == 'BL':
-            return 'sw'
-        if flashalign == 'BR':
-            return 'se'
-        if flashalign == 'L':
-            return 'w'
-        if flashalign == 'R':
-            return 'e'
-        if flashalign == 'T':
-            return 'n'
-        if flashalign == 'TL':
-            return 'nw'
-        if flashalign == 'TR':
-            return 'ne'
-
-
 class DisplayObject(EventDispatcher):
     @property
     def accessibilityProperties(self):
