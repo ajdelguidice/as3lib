@@ -44,6 +44,7 @@ class itkBaseWidget:
         self._width = kwargs.pop('width', None)
         self._height = kwargs.pop('height', None)
         self._anchor = kwargs.pop('anchor', 'nw')
+        self._visible = kwargs.pop('visible', True)
         tempfont = kwargs.pop('font', ('TkTextFont', 12, ''))
         self._font = tempfont[0]
         self._fontSize = tempfont[1]
@@ -57,8 +58,9 @@ class itkBaseWidget:
         self.updateForeground()
 
     def update(self):
-        nm = self._window.mult
-        self.place(x=self._x*nm, y=self._y*nm, width=self._width*nm, height=self._height*nm, anchor=self._anchor)
+        if self.visible:
+            nm = self._window.mult
+            self.place(x=self._x*nm, y=self._y*nm, width=self._width*nm, height=self._height*nm, anchor=self._anchor)
 
     def updateText(self):
         self['font'] = (self._font, round(self._fontSize * self._window.mult), self._fontStyle)
@@ -159,6 +161,18 @@ class itkBaseWidget:
         self._state = state
         self.updateState()
 
+    @property
+    def visible(self) -> bool:
+        return self._visible
+
+    @visible.setter
+    def visible(self, value: bool):
+        self._visible = bool(value)
+        if self._visible:
+            self.update()
+        else:
+            self.place_forget()
+
     text = property(fset=_nullFunc, fget=_nullFunc)
     bold = property(fset=_nullFunc, fget=_nullFunc)
     border = property(fset=_nullFunc, fget=_nullFunc)
@@ -193,8 +207,9 @@ class itkLabel(itkBaseWidget, tkinter.Label):
 
 class itknwhLabel(itkLabel):
     def update(self):
-        nm = self._window.mult
-        self.place(x=self._x*nm, y=self._y*nm, anchor=self._anchor)
+        if self.visible:
+            nm = self._window.mult
+            self.place(x=self._x*nm, y=self._y*nm, anchor=self._anchor)
 
     width = property(fset=_nullFunc, fget=_nullFunc)
     height = property(fset=_nullFunc, fget=_nullFunc)
@@ -227,12 +242,14 @@ class itkHTMLScrolledText(itkBaseWidget, tkhtmlview.HTMLScrolledText):
         self.text = text
 
     def update(self):
-        nm = self._window.mult
-        if self._sbscaling:
-            self.vbar['width'] = self._sbwidth*nm
-        self.place(x=self._x*nm, y=self._y*nm, width=self._width*nm, height=self._height*nm, anchor=self._anchor)
+        if self.visible:
+            nm = self._window.mult
+            if self._sbscaling:
+                self.vbar['width'] = self._sbwidth*nm
+            self.place(x=self._x*nm, y=self._y*nm, width=self._width*nm, height=self._height*nm, anchor=self._anchor)
 
     def updateText(self):
+        # TODO: Find a way to do this without using <pre></pre>
         self['state'] = 'normal'
         temp = ('<b>', '</b>') if self.bold else ('', '')
         self.set_html(f'{temp[0]}<pre style="color: {self._fg}; background-color: {self._bg}; font-size: {round(self._fontSize * self._window.mult)}px; font-family: {self._font}">{self._textCache}</pre>{temp[1]}')
@@ -335,11 +352,12 @@ class itkNotebook(itkBaseWidget, Notebook):
         itkBaseWidget.__init__(self, Notebook, master, **kwargs)
 
     def update(self):
-        if None in {self._x, self._y, self._width, self._height}:
-            self.pack(expand=True)
-        else:
-            nm = self._window.mult
-            self.place(x=self._x*nm, y=self._y*nm, width=self._width*nm, height=self._height*nm, anchor=self._anchor)
+        if self.visible:
+            if None in {self._x, self._y, self._width, self._height}:
+                self.pack(expand=True)
+            else:
+                nm = self._window.mult
+                self.place(x=self._x*nm, y=self._y*nm, width=self._width*nm, height=self._height*nm, anchor=self._anchor)
 
     updateBackground = _nullFunc
     updateText = _nullFunc
@@ -353,9 +371,10 @@ class itkNBFrame(itkFrame):
         master.add(self, text=self._text)
 
     def update(self):
-        nm = self._window.mult
-        self['width'] = self._width*nm
-        self['height'] = self._height*nm
+        if self.visible:
+            nm = self._window.mult
+            self['width'] = self._width*nm
+            self['height'] = self._height*nm
 
     @property
     def text(self):
@@ -441,10 +460,11 @@ class itkScrolledListBox(itkBaseWidget, ScrolledListbox):
         itkBaseWidget.__init__(self, ScrolledListbox, master, **kwargs)
 
     def update(self):
-        nm = self._window.mult
-        if self._sbscaling:
-            self.vbar['width'] = self._sbwidth*nm
-        self.place(x=self._x*nm, y=self._y*nm, width=self._width*nm, height=self._height*nm, anchor=self._anchor)
+        if self.visible:
+            nm = self._window.mult
+            if self._sbscaling:
+                self.vbar['width'] = self._sbwidth*nm
+            self.place(x=self._x*nm, y=self._y*nm, width=self._width*nm, height=self._height*nm, anchor=self._anchor)
 
     @property
     def sbscaling(self):
@@ -537,11 +557,12 @@ class CheckboxWithLabel(itkBaseWidget, tkinter.Label):
         self['anchor'] = 'w'  # Right align text
 
     def update(self):
-        nm = self._window.mult
-        h = self._height*nm
-        self.frame.place(x=self._x*nm, y=self._y*nm, width=self._width*nm, height=h, anchor=self._anchor)
-        self.cb.place(x=0, y=0, width=h, height=h, anchor='nw')
-        self.place(x=h, y=0, width=(self._width-self._height)*nm, height=h, anchor='nw')
+        if self.visible:
+            nm = self._window.mult
+            h = self._height*nm
+            self.frame.place(x=self._x*nm, y=self._y*nm, width=self._width*nm, height=h, anchor=self._anchor)
+            self.cb.place(x=0, y=0, width=h, height=h, anchor='nw')
+            self.place(x=h, y=0, width=(self._width-self._height)*nm, height=h, anchor='nw')
 
     def updateText(self):
         self['font'] = (self._font, round(self._fontSize * self._window.mult), self._fontStyle)
@@ -580,13 +601,14 @@ class CheckboxWithEntry(itkBaseWidget, tkinter.Entry):
         self['state'] = 'disabled'
 
     def update(self):
-        nm = self._window.mult
-        h = self._height*nm
-        self.frame.place(x=self._x*nm, y=self._y*nm, width=self._width*nm, height=h*2, anchor=self._anchor)
-        self.cb.place(x=0, y=0, width=h, height=h, anchor='nw')
-        self.l1.place(x=h, y=0, width=(self._width-self._height)*nm, height=h, anchor='nw')
-        self.l2.place(x=self._indent*nm, y=h, width=self._entrytextwidth*nm, height=h, anchor='nw')
-        self.place(x=(self._indent+self._entrytextwidth)*nm, y=h, width=(self._width-self._indent-self._entrytextwidth)*nm, height=h, anchor='nw')
+        if self.visible:
+            nm = self._window.mult
+            h = self._height*nm
+            self.frame.place(x=self._x*nm, y=self._y*nm, width=self._width*nm, height=h*2, anchor=self._anchor)
+            self.cb.place(x=0, y=0, width=h, height=h, anchor='nw')
+            self.l1.place(x=h, y=0, width=(self._width-self._height)*nm, height=h, anchor='nw')
+            self.l2.place(x=self._indent*nm, y=h, width=self._entrytextwidth*nm, height=h, anchor='nw')
+            self.place(x=(self._indent+self._entrytextwidth)*nm, y=h, width=(self._width-self._indent-self._entrytextwidth)*nm, height=h, anchor='nw')
 
     def updateText(self):
         temp = (self._font, round(self._fontSize * self._window.mult), self._fontStyle)
@@ -655,13 +677,14 @@ class CheckboxWithCombobox(itkBaseWidget, Combobox):
         self.checkCB()
 
     def update(self):
-        nm = self._window.mult
-        h = self._height*nm
-        self.frame.place(x=self._x*nm, y=self._y*nm, width=self._width*nm, height=h*2, anchor=self._anchor)
-        self.cb.place(x=0, y=0, width=h, height=h, anchor='nw')
-        self.l1.place(x=h, y=0, width=(self._width-self._height)*nm, height=h, anchor='nw')
-        self.l2.place(x=self._indent*nm, y=h, width=self._entrytextwidth*nm, height=h, anchor='nw')
-        self.place(x=(self._indent+self._entrytextwidth)*nm, y=h, width=(self._width-self._indent-self._entrytextwidth)*nm, height=h, anchor='nw')
+        if self.visible:
+            nm = self._window.mult
+            h = self._height*nm
+            self.frame.place(x=self._x*nm, y=self._y*nm, width=self._width*nm, height=h*2, anchor=self._anchor)
+            self.cb.place(x=0, y=0, width=h, height=h, anchor='nw')
+            self.l1.place(x=h, y=0, width=(self._width-self._height)*nm, height=h, anchor='nw')
+            self.l2.place(x=self._indent*nm, y=h, width=self._entrytextwidth*nm, height=h, anchor='nw')
+            self.place(x=(self._indent+self._entrytextwidth)*nm, y=h, width=(self._width-self._indent-self._entrytextwidth)*nm, height=h, anchor='nw')
 
     def updateText(self):
         temp = (self._font, round(self._fontSize * self._window.mult), self._fontStyle)
@@ -731,13 +754,14 @@ class FileEntryBox(itkBaseWidget, tkinter.Entry):
         itkBaseWidget.__init__(self, tkinter.Entry, self.frame, textvariable=self._entryvar, **kwargs)
 
     def update(self):
-        nm = self._window.mult
-        h = self._height*nm
-        self.frame.place(x=self._x*nm, y=self._y*nm, width=self._width*nm, height=h*2, anchor=self._anchor)
-        self.l1.place(x=0, y=0, width=(self._width-self._height)*nm, height=h, anchor='nw')
-        self.l2.place(x=self._indent*nm, y=h, width=self._entrytextwidth*nm, height=h, anchor='nw')
-        self.place(x=(self._indent+self._entrytextwidth)*nm, y=h, width=(self._width-self._indent-self._entrytextwidth-self._height)*nm, height=h, anchor='nw')
-        self.filebutton.place(x=(self._width-self._height)*nm, y=h, width=h, height=h, anchor='nw')
+        if self.visible:
+            nm = self._window.mult
+            h = self._height*nm
+            self.frame.place(x=self._x*nm, y=self._y*nm, width=self._width*nm, height=h*2, anchor=self._anchor)
+            self.l1.place(x=0, y=0, width=(self._width-self._height)*nm, height=h, anchor='nw')
+            self.l2.place(x=self._indent*nm, y=h, width=self._entrytextwidth*nm, height=h, anchor='nw')
+            self.place(x=(self._indent+self._entrytextwidth)*nm, y=h, width=(self._width-self._indent-self._entrytextwidth-self._height)*nm, height=h, anchor='nw')
+            self.filebutton.place(x=(self._width-self._height)*nm, y=h, width=h, height=h, anchor='nw')
 
     def updateText(self):
         temp = (self._font, round(self._fontSize * self._window.mult), self._fontStyle)
@@ -790,12 +814,13 @@ class ComboEntryBox(itkBaseWidget, tkinter.Button):
         itkBaseWidget.__init__(self, tkinter.Button, self.frame, text=self._buttontext, **kwargs)
 
     def update(self):
-        nm = self._window.mult
-        self.frame.place(x=self._x*nm, y=self._y*nm, width=self._width*nm, height=(self._height*self._rows)*nm, anchor=self._anchor)
-        for i in range(self._rows):
-            self.labels[i].place(x=-2*nm, y=i*self._height*nm, width=(self._textwidth+2)*nm, height=self._height*nm, anchor='nw')
-            self.entries[i].place(x=self._textwidth*nm, y=i*self._height*nm, width=(self._width-(self._textwidth+self._buttonwidth)-1)*nm, height=self._height*nm, anchor='nw')
-        self.place(x=(self._textwidth+(self._width-(self._textwidth+self._buttonwidth)))*nm, y=((self._rows-1)*self._height)*nm if self._rows > 1 else 0, width=self._buttonwidth*nm, height=self._height*nm, anchor='nw')
+        if self.visible:
+            nm = self._window.mult
+            self.frame.place(x=self._x*nm, y=self._y*nm, width=self._width*nm, height=(self._height*self._rows)*nm, anchor=self._anchor)
+            for i in range(self._rows):
+                self.labels[i].place(x=-2*nm, y=i*self._height*nm, width=(self._textwidth+2)*nm, height=self._height*nm, anchor='nw')
+                self.entries[i].place(x=self._textwidth*nm, y=i*self._height*nm, width=(self._width-(self._textwidth+self._buttonwidth)-1)*nm, height=self._height*nm, anchor='nw')
+            self.place(x=(self._textwidth+(self._width-(self._textwidth+self._buttonwidth)))*nm, y=((self._rows-1)*self._height)*nm if self._rows > 1 else 0, width=self._buttonwidth*nm, height=self._height*nm, anchor='nw')
 
     def updateText(self):
         temp = (self._font, round(self._fontSize * self._window.mult), self._fontStyle)
@@ -829,8 +854,9 @@ class ComboEntryBox(itkBaseWidget, tkinter.Button):
 
 class itkDisplay(itkFrame):
     def update(self):
-        nm = self._window.mult
-        self.place(x=self._window.width//2, y=self._window.height//2, width=self._window._startwidth*nm, height=self._window._startheight*nm, anchor='center')
+        if self.visible:
+            nm = self._window.mult
+            self.place(x=self._window.width//2, y=self._window.height//2, width=self._window._startwidth*nm, height=self._window._startheight*nm, anchor='center')
 
 
 class itkImage:
