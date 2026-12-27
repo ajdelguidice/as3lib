@@ -16,7 +16,7 @@ class _EventHelpers:
     def GetCharCode(keyCode, modifiers):
         # NOTE: All charCodes are based on the US_QWERTY layout. This is intentional
         # TODO: Using shiftPressed isn't always correct
-        isShiftPressed = modifiers.shiftPressed
+        isShiftPressed = modifiers.shiftKey
 
         if keyCode == Keyboard.BACKSPACE:
             return uint(8)
@@ -367,6 +367,28 @@ if as3state.toolkit == 'Tk':
         altKey = false
         controlKey = false
         commandKey = false
+
+    class _ToolkitHelpers:
+        def getTKAnchor(flashalign: str):
+            if flashalign == 'B':
+                return 's'
+            if flashalign == 'BL':
+                return 'sw'
+            if flashalign == 'BR':
+                return 'se'
+            if flashalign == 'L':
+                return 'w'
+            if flashalign == 'R':
+                return 'e'
+            if flashalign == 'T':
+                return 'n'
+            if flashalign == 'TL':
+                return 'nw'
+            if flashalign == 'TR':
+                return 'ne'
+
+        def getFlashAnchor(anchor):
+            ...
 
     class _ToolkitEvent:
         def GetKeyCode(event):
@@ -1123,7 +1145,16 @@ elif as3state.toolkit == 'Qt':
 
             relatedObject = null  # TODO: Only used for MOUSE_OUT, MOUSE_OVER, ROLL_OUT, and ROLL_OVER
             delta = 0  # TODO: Only for MOUSE_WHEEL
-            clickCount = 0  # TODO
+
+            # How many clicks into a milticlick sequence is this event.
+            # Incremented after a CLICK event.
+            # NOTE: Only for CONTEXT_MENU, MIDDLE_MOUSE_DOWN, MIDDLE_MOUSE_UP,
+            #       MOUSE_DOWN, MOUSE_UP, RELEASE_OUTSIDE, RIGHT_MOUSE_DOWN,
+            #       RIGHT_MOUSE_UP. Starts at 1 for these, others are always
+            #       zero. This is reset if interrupted or if a certain amount
+            #       of time has passed between clicks (probably determined
+            #       using NativeApplication.timeSinceLastUserInput)
+            clickCount = 1  # TODO
 
             # If primary button is pressed
             # NOTE: Always false for CLICK, DOUBLE_CLICK, MIDDLE_CLICK, RIGHT_CLICK, RELEASE_OUTSIDE
@@ -1153,6 +1184,7 @@ elif as3state.toolkit == 'Qt':
 
     class _ToolkitApplication(QApplication):
         # NOTE: Investigate QApplication.closeAllWindows()
+        # NOTE: QApplication could probably be implemented manually by using QEventLoop
         def __init__(self):
             super().__init__([])
 
@@ -1187,7 +1219,7 @@ elif as3state.toolkit == 'Qt':
             self.okbutton = QPushButton(self)
             self.okbutton.setGeometry(299, 115, 29, 29)
             self.okbutton.setText('Ok')
-            # TODO: Bind click to self.close
+            self.okbutton.nextCheckState = self.close
 
         def open(self, *e):
             if self.isOpen:
@@ -1232,14 +1264,48 @@ class ClipboardTransferMode(Object):
 
 
 class Icon(EventDispatcher):
-    ...
+    @property
+    def bitmaps(self):
+        return self._bitmaps
+
+    @bitmaps.setter
+    def bitmaps(self, value):
+        if not isinstance(value, Array):
+            raise  # TODO: Array type cast
+        self._bitmaps = value
+
+    def __init__(self, target = null):
+        super().__init__(target)
+        self._bitmaps = Array()
+
 
 
 class InteractiveIcon(Icon):
-    ...
+    @property
+    def bitmaps(self):
+        return self._bitmaps
+
+    @bitmaps.setter
+    def bitmaps(self, value):
+        if not isinstance(value, Array):
+            raise  # TODO: Array type cast
+        self._bitmaps = value
+
+    @property
+    def height(self):
+        raise NotImplementedError
+
+    @property
+    def width(self):
+        raise NotImplementedError
 
 
 class DockIcon(InteractiveIcon):
+    ...
+
+
+class SystemTrayIcon(InteractiveIcon):
+    MAX_TIP_LENGTH = Number(63)
     ...
 
 
@@ -1646,11 +1712,6 @@ class NotificationType(Object):
 class SystemIdleMode(Object):
     KEEP_AWAKE = String('keepAwake')
     NORMAL = String('normal')
-
-
-class SystemTrayIcon(InteractiveIcon):
-    MAX_TIP_LENGTH = Number(63)
-    ...
 
 
 class Updater(Object):
