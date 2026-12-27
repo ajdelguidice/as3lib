@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 dynamic = ["version"]
 name = "as3lib"
 authors = [{name = "ajdelguidice", email = "ajdelguidice@gmail.com"}]
-description = "Partial implementation of ActionScript3 and the adobe flash api in Python"
+description = "Partial implementation of ActionScript 3 and the Adobe Flash api in Python"
 readme = {file = "README.md", content-type = "text/markdown"}
 license = "MIT AND (Apache-2.0 OR MIT)"
 license-files = ["LICENSE", "otherlicenses/LICENSE-ruffle.md"]
@@ -27,6 +27,9 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/ajdelguidice/python-as3lib"
+
+[pyproject.optional-dependencies]
+qt-backend = ["PyQt6"]
 
 [tool.setuptools]
 packages = ["as3lib", "as3lib._toplevel", "as3lib.cfail", "as3lib.com", "as3lib.fl", "as3lib.flash", "as3lib.flash.text", "as3lib.tests", "as3lib.tests.flash"]
