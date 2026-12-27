@@ -1370,14 +1370,11 @@ class KeyboardEvent(Event):
 
     @property
     def ctrlKey(self):  # TODO
-        raise NotImplementedError
-        #if as3state.platform == 'Darwin':
-        #   return self.commandKey or self.controlKey
-        #return self.controlKey
+        return self._ctrlKey
 
     @ctrlKey.setter
     def ctrlKey(self, value):
-        raise NotImplementedError
+        self._ctrlKey = Boolean(value)
 
     @property
     def keyCode(self):
@@ -1414,7 +1411,7 @@ class KeyboardEvent(Event):
         self.altKey = altKeyValue
         self.charCode = charCodeValue
         self.commandKey = commandKeyValue
-        self._controlKey = controlKeyValue  # TODO
+        self.controlKey = controlKeyValue
         self.ctrlKey = ctrlKeyValue
         self.keyCode = keyCodeValue
         self.keyLocation = keyLocationValue
@@ -2630,6 +2627,7 @@ class VideoTextureEvent(Event):
 
 
 class VsyncStateChangeAvailabilityEvent:
+    # TODO: Parent class
     VSYNC_STATE_CHANGE_AVAILABILITY = String('vSyncStateChangeAvailability')
 
     @property
