@@ -26,7 +26,7 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/ajdelguidice/python-as3lib"
+Homepage = "https://github.com/ajdelguidice/as3lib"
 
 [pyproject.optional-dependencies]
 qt-backend = ["PyQt6"]
