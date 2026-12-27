@@ -2,7 +2,7 @@ from as3lib import as3state
 from .helpers import printOnce
 
 
-printOnce('DeprecationWarning: as3lib.keyConversions is soft deprecated. Remove is planned for version 16 as proper event triggers should be implemented by then.')
+printOnce('DeprecationWarning: as3lib.keyConversions is soft deprecated. Removal is planned for version 16 as proper event triggers should be implemented by then.')
 
 
 class Linux:
