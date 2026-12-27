@@ -24,7 +24,7 @@ if __name__ == '__main__':
 ```
 Doing this will call the script's entry point (EX: a script with name "example.py" has an entry point of "example") and start the GUI event loop if the application needs it.
 
-Multi-file applications, and applications which have a similar structure to flash applications are not yet handled.
+Multi-file applications, and applications which have a similar structure to Flash applications are not yet handled.
 
 ## Notes
 
@@ -46,7 +46,7 @@ Graphical toolkit switching MUST be done before importing this library and curre
 
 <b>&lt;library-directory&gt;/as3lib.toml</b> - This library's config file. This includes mm.cfg. Old config files will only be migrated if this file does not exist or if "migrateOldConfig" is set to true. Setting "migrateOldConfig" to true will overwrite the values in this config file with the ones found in the old config files.
 
-<b>&lt;library-directory&gt;/mm.cfg</b> - Migration path for adobe flash player <a href="https://web.archive.org/web/20180227100916/helpx.adobe.com/flash-player/kb/configure-debugger-version-flash-player.html">mm.cfg</a>. Only used on first run or if "migrateOldConfig" is true in as3lib.toml.
+<b>&lt;library-directory&gt;/mm.cfg</b> - Migration path for Adobe Flash Player <a href="https://web.archive.org/web/20180227100916/helpx.adobe.com/flash-player/kb/configure-debugger-version-flash-player.html">mm.cfg</a>. Only used on first run or if "migrateOldConfig" is true in as3lib.toml.
 
 <b><u>DEPRECATED</u> &lt;library-directory&gt;/as3lib.cfg</b> - The config file used by version 11.
 
