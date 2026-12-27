@@ -1054,7 +1054,7 @@ elif as3state.toolkit == 'Qt':
 
             # Unknown keys get 0
             # TODO: Determine what flash player does here
-            return 0
+            return uint(0)
 
         def GetModifiers(QtModifiers):
             modifiers = Object()
@@ -1125,7 +1125,6 @@ elif as3state.toolkit == 'Qt':
             # TODO: MouseEvent.MOUSE_MOVE
             # TODO: MouseEvent.MOUSE_OUT
             # TODO: MouseEvent.MOUSE_OVER
-            # TODO: MouseEvent.MOUSE_WHEEL
             # TODO: MouseEvent.RELEASE_OUTSIDE
             # TODO: MouseEvent.RIGHT_CLICK
             # TODO: MouseEvent.ROLL_OUT
@@ -1137,6 +1136,9 @@ elif as3state.toolkit == 'Qt':
 
             modifiers = _ToolkitEvent.GetModifiers(QtModifiers)
 
+            eventType = null
+            bubbles = true
+            cancelable = false
             # NOTE: If the event is comming from a widget, event.position() is
             #       a QPointF of the localX and localY
             QtPosition = event.position()
@@ -1144,7 +1146,7 @@ elif as3state.toolkit == 'Qt':
             localY = Number(QtPosition.y())
 
             relatedObject = null  # TODO: Only used for MOUSE_OUT, MOUSE_OVER, ROLL_OUT, and ROLL_OVER
-            delta = 0  # TODO: Only for MOUSE_WHEEL
+            delta = 0
 
             # How many clicks into a milticlick sequence is this event.
             # Incremented after a CLICK event.
@@ -1154,7 +1156,7 @@ elif as3state.toolkit == 'Qt':
             #       zero. This is reset if interrupted or if a certain amount
             #       of time has passed between clicks (probably determined
             #       using NativeApplication.timeSinceLastUserInput)
-            clickCount = 1  # TODO
+            clickCount = 0
 
             # If primary button is pressed
             # NOTE: Always false for CLICK, DOUBLE_CLICK, MIDDLE_CLICK, RIGHT_CLICK, RELEASE_OUTSIDE
@@ -1167,20 +1169,36 @@ elif as3state.toolkit == 'Qt':
             #       the double click type, flash dispatches it after MouseUp
             #       instead of the CLICK event)
             if QtEventType in {2, 4}:
+                clickCount = 1  # TODO
                 if QtButton == Qt.MouseButton.LeftButton:
-                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount, modifiers)
-                if QtButton == Qt.MouseButton.MiddleButton:
-                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MIDDLE_MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount, modifiers)
-                if QtButton == Qt.MouseButton.RightButton:
-                    return _EventHelpers._ConstructMouseEvent(MouseEvent.RIGHT_MOUSE_DOWN, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount, modifiers)
+                    eventType = MouseEvent.MOUSE_DOWN
+                elif QtButton == Qt.MouseButton.MiddleButton:
+                    eventType = MouseEvent.MIDDLE_MOUSE_DOWN
+                elif QtButton == Qt.MouseButton.RightButton:
+                    eventType = MouseEvent.RIGHT_MOUSE_DOWN
             # ButtonUp
-            if QtEventType == 3:
+            elif QtEventType == 3:
+                clickCount = 1  # TODO
                 if QtButton == Qt.MouseButton.LeftButton:
-                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount, modifiers)
-                if QtButton == Qt.MouseButton.MiddleButton:
-                    return _EventHelpers._ConstructMouseEvent(MouseEvent.MIDDLE_MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount, modifiers)
-                if QtButton == Qt.MouseButton.RightButton:
-                    return _EventHelpers._ConstructMouseEvent(MouseEvent.RIGHT_MOUSE_UP, true, false, localX, localY, relatedObject, buttonDown, delta, clickCount, modifiers)
+                    eventType = MouseEvent.MOUSE_UP
+                elif QtButton == Qt.MouseButton.MiddleButton:
+                    eventType = MouseEvent.MIDDLE_MOUSE_UP
+                elif QtButton == Qt.MouseButton.RightButton:
+                    eventType = MouseEvent.RIGHT_MOUSE_UP
+            # QWheelEvent
+            elif QtEventType == 31:
+                QtEventInverted = event.inverted()  # False for QtScrollBegin and QtScrollEnd, True for QtScrollUpdate
+                VScrollAngleDelta = event.angleDelta().y()
+
+                eventType = MouseEvent.MOUSE_WHEEL
+
+                # TODO: Make sure this is correct
+                if QtEventInverted:
+                    delta = VScrollAngleDelta * -1
+                else:
+                    delta = VScrollAngleDelta
+
+            return _EventHelpers._ConstructMouseEvent(eventType, bubbles, cancelable, localX, localY, relatedObject, buttonDown, delta, clickCount, modifiers)
 
     class _ToolkitApplication(QApplication):
         # NOTE: Investigate QApplication.closeAllWindows()
@@ -1543,6 +1561,7 @@ class NativeApplication(EventDispatcher):
         self._openedWindows[id] = window
 
     def _removeWindow(self, id):
+        # TODO: This does not work properly with Qt
         del self._openedWindows[id]
         if self.autoExit and not self.openedWindows.length:
             e = Event(Event.EXITING, false, true)
