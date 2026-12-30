@@ -29,7 +29,7 @@ dependencies = [
 Homepage = "https://github.com/ajdelguidice/as3lib"
 
 [pyproject.optional-dependencies]
-qt-backend = ["PyQt6"]
+qt-backend = ["pyside6"]
 
 [tool.setuptools]
 packages = ["as3lib", "as3lib._toplevel", "as3lib.com", "as3lib.fl", "as3lib.flash", "as3lib.flash.text", "as3lib.tests", "as3lib.tests.flash"]
@@ -43,7 +43,7 @@ env_list = ["py3", "py313", "py310"]
 
 [tool.tox.env_run_base]
 runner = "uv-venv-runner"
-deps = ["PyQt6"]
+deps = ["pyside6"]
 commands = [["python","-m","unittest","discover","as3lib/tests"]]
 pass_env = ['XDG_DESKTOP_DIR', 'XDG_DOCUMENTS_DIR', 'XDG_SESSION_TYPE', 'XDG_RUNTIME_DIR']
 
