@@ -2,6 +2,7 @@
 Note to self: remove all of the things that could change outside of this library
     Display stuff should not change (as defined by the actionscript documentation)
 '''
+# TODO: Get rid of displayserver and toolkit once switched away from tkinter
 __version__ = 13
 
 platform = None  # Windows, Linux, or Darwin
@@ -9,7 +10,7 @@ displayserver = None  # x11 or wayland (linux), x11 or native (darwin)
 librarydirectory = None  # full path to as3lib (this library)
 startTime = None  # logs start time for flash.utils.getTimer
 printOnce = []  # Implementation detail of helpers.printOnce
-toolkit = None  # The toolkit to use for GUI. Tk or Qt (Currently does nothing)
+toolkit = None  # The toolkit to use for GUI. Tk or Qt
 
 # initcheck
 initdone = False  # Variable to make sure this module has initialised
@@ -47,6 +48,9 @@ separator = None
 userdirectory = None
 desktopdirectory = None
 documentsdirectory = None
+
+# flash.text
+globalFontList = []
 
 # flash.utils
 intervals = {}  # Storage for timers set by setInterval and setTimeout
