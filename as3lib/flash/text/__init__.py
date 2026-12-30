@@ -1,5 +1,5 @@
 from __future__ import annotations
-from as3lib import Boolean, false, Number, Object, String
+from as3lib import Array, as3state, Boolean, Class, false, Number, Object, String
 from as3lib.flash.events import EventDispatcher
 from as3lib.flash.display import DisplayObject, InteractiveObject
 from . import engine, ime
@@ -57,14 +57,26 @@ class Font(Object):
 
     @staticmethod
     def enumerateFonts(enumerateDeviceFonts: Boolean = false):
-        raise NotImplementedError
+        if Boolean(enumerateDeviceFonts):
+            raise NotImplementedError
+        return Array(*as3state.globalFontList)
 
     def hasGlyphs(self, str: String):
         raise NotImplementedError
 
     @staticmethod
-    def registerFont(font):
-        raise NotImplementedError
+    def _checkFontExists(font: Class):
+        # TODO: Make sure this is correct
+        for f in as3state.globalFontList:
+            if f.fontName == font.fontName and f.fontStyle == font.fontStyle and f.fontType == font.fontType:
+                return True
+        return False
+
+    @staticmethod
+    def registerFont(font: Class):
+        # TODO: Make sure this is correct
+        if not Font._checkFontExists(font):
+            as3state.globalFontList.append(font)
 
 
 class FontStyle(Object):
