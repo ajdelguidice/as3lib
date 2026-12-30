@@ -9,10 +9,6 @@ from tkinter import filedialog
 from tkinter.ttk import Combobox, Notebook
 import tkhtmlview
 from importlib.util import find_spec
-if find_spec('as3lib.cmath') is None:
-    from as3lib.cfail import cmath
-else:
-    from as3lib import cmath
 
 
 if as3state.toolkit != 'Tk':
@@ -1150,7 +1146,7 @@ class itkWindow(tkinter.Toplevel):
     def doResize(self, event):
         if event.widget != self:
             return
-        self.mult = cmath.calculate(self.width, self.height, self._startwidth, self._startheight)
+        self.mult = min(self.width/self._startwidth, self.height/self._startheight)
 
     def minimumSize(self, **kwargs):
         '''
