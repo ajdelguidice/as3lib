@@ -1,4 +1,4 @@
-# python-as3lib
+# as3lib
 
 A partial implementation of ActionScript 3 and the Adobe Flash api in python. This project is meant as a way to make porting applications easier, not an interpreter or Flash Player runtime. If you need one of those, consider using <a href="https://ruffle.rs">ruffle</a> instead.
 
@@ -24,13 +24,13 @@ if __name__ == '__main__':
 ```
 Doing this will call the script's entry point (EX: a script with name "example.py" has an entry point of "example") and start the GUI event loop if the application needs it.
 
-Multi-file applications, and applications which have a similar structure to Flash applications are not yet handled.
+The entry point stuff and everything related to actually starting the application will be changed in the future to hopefully require less boiler plate. This is only a temporary way to do things.
 
 ## Notes
 
-- Versioning of this library is a little bit weird up until version 12 because the X.Y.Z was being used. The versioning notation has since dropped the X.Y part because they were never used. All documentation and references use the new notation even for older releases.
+- Versioning of this library is a little bit weird up until version 12 because the X.Y.Z format was being used. The versioning notation has since dropped the X.Y part because they were never used. All documentation and references use the new notation even for older releases.
 - Some stuff will be impossible to implement in python because <a href="https://docs.python.org/3/glossary.html#term-global-interpreter-lock">python is a fish</a>.
-- Anything that was originally named "global" in AS3 has been renamed to "global_" because global is a keyword in python.
+- Anything that was originally named "global" in Flash has been renamed to "global_" because global is a keyword in python.
 - Undocumented things can not be implemented unless I am informed about them.
 - Versions of this library before 6 are broken on windows because I did not have a proper test setup at that time.
 - Darwin (MacOS) is completely untested as I do not have an apple device to test on.
