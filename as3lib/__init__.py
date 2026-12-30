@@ -52,7 +52,7 @@ if not as3state.initdone:
     as3state.initdone = True
 
 
-# Export toplevel and set up miniamf adapters
+# Export toplevel
 from ._toplevel import (ArgumentError, Array, Boolean, Class, Date,
                         DefinitionError, Error, EvalError, false, Function,
                         Infinity, int, JSON, Math, Namespace, NaN, null,
@@ -64,6 +64,7 @@ from ._toplevel import (ArgumentError, Array, Boolean, Class, Date,
                         escape, isFinite, isNaN, isXMLName, parseFloat,
                         parseInt, unescape, delete, each, stricteq, strictne,
                         urshift)
+from ._toplevel.Tags import Bindable, Embed, SWF
 
 
 # Set up miniamf type adapters
@@ -163,7 +164,7 @@ def callScriptEntry_Main(script):
 def Main():
     '''
     Function called to initialise the main script of single script
-    applications. This must be called by the applicationUse like this:
+    applications. This must be called by the application. Use like this:
 
     ```
     if __name__ == '__main__':
@@ -230,6 +231,10 @@ __all__ = (
     'XMLList',
     'Vector',
     'VerifyError',
+
+    'Bindable',
+    'Embed',
+    'SWF',
 
     'EnableDebug',
     'DisableDebug',
