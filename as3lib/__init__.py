@@ -36,6 +36,11 @@ if not as3state.initdone:
     # Load the config
     config.Load()
 
+    # Get environment variables
+    env_toolkit = os.environ.get('AS3LIB_TOOLKIT')
+    if env_toolkit is not None and env_toolkit in {'Tk', 'Qt'}:
+        as3state.toolkit = env_toolkit
+
     # Display errors to user
     if as3state.initerror:
         # NOTE: Use % because f-string expression parts can not contain a backslash on Python 3.10
@@ -131,6 +136,7 @@ def setHeaderInfo(swfVersion, frameRate, viewportWidth, viewportHeight):
     # TODO: Make a custom module loader to do this. This would require piping
     #       the program into as3lib instead of just importing it.
     #       ex: python -m as3lib <program>
+    # TODO: This stuff should be set with the SWF tag (as3lib.Tags.SWF)
     """
     Temporary function. Used to set the values found in the swf header.
 
