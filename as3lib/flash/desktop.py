@@ -26,8 +26,11 @@ class _EventHelpers:
         if keyCode == Keyboard.ENTER:
             return uint(13)
 
-        # COMMAND  # TODO
-        # NUMPAD  # TODO
+        if keyCode == Keyboard.COMMAND:
+            ...  # TODO
+
+        if keyCode == Keyboard.NUMPAD:
+            ...  # TODO
 
         if keyCode == Keyboard.ESCAPE:
             return uint(27)
@@ -767,10 +770,10 @@ if as3state.toolkit == 'Tk':
             self._close()
 
 elif as3state.toolkit == 'Qt':
-    printOnce('Warning: The PyQt6 backend is considered experimental and is not yet at feature parity with the Tk/Tcl backend.')
-    from PyQt6.QtWidgets import QApplication, QLabel, QPushButton, QWidget
-    from PyQt6.QtGui import QFont
-    from PyQt6.QtCore import QEvent, Qt
+    printOnce('Warning: The Qt backend is considered experimental and is not yet at feature parity with the Tk/Tcl backend.')
+    from PySide6.QtWidgets import QApplication, QLabel, QPushButton, QWidget
+    from PySide6.QtGui import QFont
+    from PySide6.QtCore import QEvent, Qt
     QtKey = Qt.Key
     QtKeyboardModifier = Qt.KeyboardModifier
 
@@ -1185,6 +1188,30 @@ elif as3state.toolkit == 'Qt':
                     eventType = MouseEvent.MIDDLE_MOUSE_UP
                 elif QtButton == Qt.MouseButton.RightButton:
                     eventType = MouseEvent.RIGHT_MOUSE_UP
+                '''
+                # TODO: Make an actual check for this
+                #       I'm pretty sure this check is supposed to be based on movement
+                # TODO: This likely shouldn't be handled here as the documentation says
+                #       "Any number of other mouse events can occur at any time between
+                #        the mouseDown or mouseUp events; the click event still occurs."
+                if 'previousEvent_relatedObject' is relatedObject:  # NOQA
+                    # TODO: Check if this is correct
+                    # TODO: These events should happen directly after the *UP event
+                    #       Uncomment these when multiple events can be returned
+                    if QtButton == Qt.MouseButton.LeftButton:
+                        # TODO: Make sure relatedObject is the right place to get doubleClickEnabled from
+                        if clickCount == 2 and relatedObject.doubleClickEnabled:
+                            #eventType = MouseEvent.DOUBLE_CLICK
+                        else:
+                            #eventType = MouseEvent.CLICK
+                        ...
+                    elif QtButton == Qt.MouseButton.MiddleButton:
+                        #eventType = MouseEvent.MIDDLE_CLICK
+                        ...
+                    elif QtButton == Qt.MouseButton.RightButton:
+                        #eventType = MouseEvent.RIGHT_CLICK
+                        ...
+                '''
             # QWheelEvent
             elif QtEventType == 31:
                 QtEventInverted = event.inverted()  # False for QtScrollBegin and QtScrollEnd, True for QtScrollUpdate
@@ -1519,7 +1546,7 @@ class NativeApplication(EventDispatcher):
                 continue
 
             e = Event(Event.CLOSING, false, true)
-            i.dispatch(e)
+            i.dispatchEvent(e)
             if e.isDefaultPrevented():
                 exitPrevented = true
                 break
@@ -1561,7 +1588,8 @@ class NativeApplication(EventDispatcher):
         self._openedWindows[id] = window
 
     def _removeWindow(self, id):
-        # TODO: This does not work properly with Qt
+        # TODO: This does not work properly with Qt (likely because
+        #       QApplication already handles this)
         del self._openedWindows[id]
         if self.autoExit and not self.openedWindows.length:
             e = Event(Event.EXITING, false, true)
