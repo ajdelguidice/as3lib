@@ -32,10 +32,7 @@ Homepage = "https://github.com/ajdelguidice/as3lib"
 qt-backend = ["PyQt6"]
 
 [tool.setuptools]
-packages = ["as3lib", "as3lib._toplevel", "as3lib.cfail", "as3lib.com", "as3lib.fl", "as3lib.flash", "as3lib.flash.text", "as3lib.tests", "as3lib.tests.flash"]
-ext-modules = [
-    {name = "as3lib.cmath", sources = ["sourcecode/cmath.c"]},
-]
+packages = ["as3lib", "as3lib._toplevel", "as3lib.com", "as3lib.fl", "as3lib.flash", "as3lib.flash.text", "as3lib.tests", "as3lib.tests.flash"]
 
 [tool.setuptools.dynamic]
 version = {attr = "as3lib.as3state.__version__"}
