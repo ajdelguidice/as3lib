@@ -45,7 +45,7 @@ env_list = ["py3", "py313", "py310"]
 runner = "uv-venv-runner"
 deps = ["pyside6"]
 commands = [["python","-m","unittest","discover","as3lib/tests"]]
-pass_env = ['XDG_DESKTOP_DIR', 'XDG_DOCUMENTS_DIR', 'XDG_SESSION_TYPE', 'XDG_RUNTIME_DIR']
+pass_env = ['XDG_DESKTOP_DIR', 'XDG_DOCUMENTS_DIR', 'XDG_SESSION_TYPE', 'XDG_RUNTIME_DIR', 'WAYLAND_DISPLAY']
 
 [tool.tox.env.py3]
 deps = ["flake8"]
