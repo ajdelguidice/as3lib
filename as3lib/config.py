@@ -26,6 +26,7 @@ def _dependencyCheck():
 def Load():
     if as3state._cfg is not None:
         raise Error('Config has already been loaded')
+
     # Load config from files
     configpath = as3state.librarydirectory / 'as3lib.toml'
     modified = False
@@ -40,7 +41,7 @@ def Load():
             'dependenciesPassed': bool(temp.get('dependenciesPassed', False)),
             'addedFeatures': bool(temp.get('addedFeatures', False)),
             'flashVersion': tuple(temp.get('flashVersion', (32, 0, 0, 371))),
-            'GUIToolkit': temp.get('GUIToolkit', 'Tk'),
+            'GUIToolkit': str(temp.get('GUIToolkit', 'Tk')),
             'mm.cfg': {
                 'ErrorReportingEnable': bool(tempmm.get('ErrorReportingEnable', False)),
                 'MaxWarnings': int(tempmm.get('MaxWarnings', 100)),
@@ -64,11 +65,10 @@ def Load():
                 'TraceOutputFileName': ''
             }
         }
+
     if cfg['migrateOldConfig']:
         modified = True
         mmcfgpath = as3state.librarydirectory / 'mm.cfg'
-        wlcfgpath = as3state.librarydirectory / 'wayland.cfg'
-        oldcfgpath = as3state.librarydirectory / 'as3lib.cfg'
         if mmcfgpath.exists():
             with open(mmcfgpath, 'r') as f:
                 if hasattr(configparser, 'UNNAMED_SECTION'):
@@ -82,33 +82,34 @@ def Load():
             cfg['mm.cfg'] = {
                 'ErrorReportingEnable': mmcfg.getint(UNNAMED_SECTION, 'ErrorReportingEnable', fallback=0) == 1,
                 'MaxWarnings': mmcfg.getint(UNNAMED_SECTION, 'MaxWarnings', fallback=100),
-                'TraceOutputFileEnable': mmcfg.getboolean(UNNAMED_SECTION, 'TraceOutputFileEnable', fallback=0) == 1,
+                'TraceOutputFileEnable': mmcfg.getint(UNNAMED_SECTION, 'TraceOutputFileEnable', fallback=0) == 1,
                 'TraceOutputFileName': mmcfg.get(UNNAMED_SECTION, 'TraceOutputFileName', fallback='')
             }
             del mmcfg
+
+        wlcfgpath = as3state.librarydirectory / 'wayland.cfg'
         if wlcfgpath.exists():
             wlcfgpath.unlink(missing_ok=True)
+
+        oldcfgpath = as3state.librarydirectory / 'as3lib.cfg'
         if oldcfgpath.exists():
             oldcfg = configparser.ConfigParser()
             with open(oldcfgpath, 'r') as f:
                 oldcfg.read_file(f)
-            cfg = {
-                'version': __version__,
-                'migrateOldConfig': False,
-                'dependenciesPassed': False,
-                'addedFeatures': False,
-                'flashVersion': (32, 0, 0, 371),
-                'GUIToolkit': 'Tk',
-                'mm.cfg': {
-                    'ErrorReportingEnable': oldcfg.getboolean('mm.cfg', 'ErrorReportingEnable', fallback=False),
-                    'MaxWarnings': 100,  # Reset value because I messed up the type
-                    'TraceOutputFileEnable': oldcfg.getboolean('mm.cfg', 'TraceOutputFileEnable', fallback=False),
-                    'TraceOutputFileName': oldcfg.get('mm.cfg', 'TraceOutputFileName', fallback='')
-                }
+            # NOTE: Don't load other config values even though they exist
+            #       because they either aren't useful or aren't worth the
+            #       effort to load from the cfg format
+            cfg['mm.cfg'] = {
+                'ErrorReportingEnable': oldcfg.getboolean('mm.cfg', 'ErrorReportingEnable', fallback=False),
+                'MaxWarnings': 100,  # Reset value because I messed up the type
+                'TraceOutputFileEnable': oldcfg.getboolean('mm.cfg', 'TraceOutputFileEnable', fallback=False),
+                'TraceOutputFileName': oldcfg.get('mm.cfg', 'TraceOutputFileName', fallback='')
             }
             oldcfgpath.unlink(missing_ok=True)
+
         cfg['mm.cfg']['TraceOutputFileName'] = cfg['mm.cfg']['TraceOutputFileName'].strip('\'"')  # Sometimes the value's quotes are left in the string
         cfg['migrateOldConfig'] = False
+
     # Load some values into global state
     as3state.addedFeatures = cfg['addedFeatures']
     as3state.hasDependencies = True if cfg['dependenciesPassed'] and cfg['version'] == __version__ else _dependencyCheck()
