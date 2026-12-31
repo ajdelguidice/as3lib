@@ -10,17 +10,6 @@ from miniamf.amf3 import IntVector, UintVector, DoubleVector, ObjectVector
 from pathlib import Path
 
 
-# Debug mode stuff
-def EnableDebug():
-    as3state.as3DebugEnable = True
-    as3libLogger.setLevel(logging.DEBUG)
-
-
-def DisableDebug():
-    as3state.as3DebugEnable = False
-    as3libLogger.setLevel(logging.WARNING)
-
-
 # Initialise as3lib
 if as3state.startTime is None:
     from miniamf import util
@@ -37,9 +26,11 @@ if not as3state.initdone:
     # Get debug mode environment variable
     env_debugMode = os.environ.get('AS3LIB_DEBUG')
     if env_debugMode is not None and int(env_debugMode) == 1:
-        EnableDebug()
+        as3state.as3DebugEnable = True
+        as3libLogger.setLevel(logging.DEBUG)
     else:
-        DisableDebug()
+        as3state.as3DebugEnable = False
+        as3libLogger.setLevel(logging.WARNING)
 
     # Warn about unsupported platforms
     if as3state.platform == '':
