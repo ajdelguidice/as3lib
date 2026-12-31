@@ -29,14 +29,13 @@ def Load():
 
     # Load config from files
     configpath = as3state.librarydirectory / 'as3lib.toml'
-    modified = False
     if configpath.exists():
         with configpath.open('rb') as f:
             temp = TOML.readFile(f)
         as3state._cfg = temp
         tempmm = temp.get('mm.cfg', {})
         cfg = {
-            'version': int(temp.get('version', __version__)),
+            'version': int(temp.get('version', 0)),
             'migrateOldConfig': bool(temp.get('migrateOldConfig', False)),
             'dependenciesPassed': bool(temp.get('dependenciesPassed', False)),
             'addedFeatures': bool(temp.get('addedFeatures', False)),
@@ -50,9 +49,8 @@ def Load():
             }
         }
     else:
-        modified = True
         cfg = {
-            'version': __version__,
+            'version': 0,
             'migrateOldConfig': True,
             'dependenciesPassed': False,
             'addedFeatures': False,
@@ -67,7 +65,6 @@ def Load():
         }
 
     if cfg['migrateOldConfig']:
-        modified = True
         mmcfgpath = as3state.librarydirectory / 'mm.cfg'
         if mmcfgpath.exists():
             with open(mmcfgpath, 'r') as f:
@@ -129,10 +126,10 @@ def Load():
     as3state.TraceOutputFileName = Path(tempTraceOutputFileName)
     if as3state.TraceOutputFileName.exists():
         as3state.TraceOutputFileName.unlink()
-    Save(modified)
+    Save()
 
 
-def Save(saveAnyways: bool = False):
+def Save():
     tempcfg = {
         'version': __version__,
         'migrateOldConfig': False,
@@ -147,6 +144,6 @@ def Save(saveAnyways: bool = False):
             'TraceOutputFileName': as3state.TraceOutputFileName,
         }
     }
-    if saveAnyways or as3state._cfg != tempcfg:
+    if as3state._cfg != tempcfg:
         TOML.write(as3state.librarydirectory / 'as3lib.toml', tempcfg)
         as3state._cfg = tempcfg
