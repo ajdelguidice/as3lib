@@ -1,6 +1,6 @@
 from . import as3state, config
 from ._toplevel.trace import trace
-from .helpers import isValidDirectory
+from .helpers import isValidDirectory, as3libLogger
 import builtins
 import os
 from functools import partial
@@ -23,13 +23,9 @@ if not as3state.initdone:
     as3state.documentsdirectory = Path(os.environ.get('XDG_DOCUMENTS_DIR', as3state.userdirectory / 'Documents'))
 
     if as3state.platform == '':
-        as3state.initerror.append('Could not determine current platform.')
-    elif as3state.platform == 'Linux':
-        ...
-    elif as3state.platform == 'Windows':
-        ...
-    else:
-        as3state.initerror.append(f'Platform/{as3state.platform} has not been tested. Things may be broken')
+        as3libLogger.warning('Could not determine current platform.')
+    elif as3state.platform not in {'Linux', 'Windows'}:
+        as3libLogger.warning(f'Platform/{as3state.platform} has not been tested. Things may be broken')
 
     # Load the config
     config.Load()
@@ -38,11 +34,6 @@ if not as3state.initdone:
     env_toolkit = os.environ.get('AS3LIB_TOOLKIT')
     if env_toolkit is not None and env_toolkit in {'Tk', 'Qt'}:
         as3state.toolkit = env_toolkit
-
-    # Display errors to user
-    if as3state.initerror:
-        # NOTE: Use % because f-string expression parts can not contain a backslash on Python 3.10
-        trace('[as3lib] Warning: Errors have occurred during initialisation, some functionality may be broken.\n\t%s' % "\n\t".join(as3state.initerror))
 
     # Set the default appdatadirectory
     import __main__
@@ -117,10 +108,12 @@ as3state.audioDeviceManager = AudioDeviceManager()
 # Library state setting functions
 def EnableDebug():
     as3state.as3DebugEnable = True
+    as3libLogger.setLevel(logging.DEBUG)
 
 
 def DisableDebug():
     as3state.as3DebugEnable = False
+    as3libLogger.setLevel(logging.WARNING)
 
 
 def setDataDirectory(dir_: str):

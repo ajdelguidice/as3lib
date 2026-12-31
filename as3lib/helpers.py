@@ -3,9 +3,13 @@
 # maximum recursion depth.
 import getpass
 from io import StringIO
+import logging
 from pathlib import PurePath
 import platform, sys
 from . import as3state
+
+
+as3libLogger = logging.getLogger('as3lib')
 
 
 def int32_to_binary32(value):
@@ -15,6 +19,7 @@ def int32_to_binary32(value):
         sign = '1'
     bits = bin(value)[2:]
     return sign + '0' * (31 - len(bits)) + bits
+
 
 def binary32_to_int32(value):
     sign = value[0]

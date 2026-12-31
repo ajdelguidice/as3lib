@@ -1,5 +1,6 @@
 from as3lib import as3state, TOML
 from as3lib.as3state import __version__
+from as3lib.helpers import as3libLogger
 from as3lib._toplevel import Error
 import configparser
 from importlib.util import find_spec
@@ -11,28 +12,28 @@ def _dependencyCheck():
 
     # https://pypi.org/project/Pillow
     if find_spec('PIL') is None:
-        as3state.initerror.append('Dependencies: "Pillow" not found')
+        as3libLogger.error('Dependency "Pillow" not found')
         hasDeps = False
 
     # https://pypi.org/project/tkhtmlview
     if find_spec('tkhtmlview') is None:
-        as3state.initerror.append('Dependencies: "tkhtmlview" not found')
+        as3libLogger.error('Dependency "tkhtmlview" not found')
         hasDeps = False
 
     if find_spec('miniamf') is None:
-        as3state.initerror.append('Dependencies: "Mini-AMF" or "as3lib-miniAMF" not found')
+        as3libLogger.error('Dependency "Mini-AMF" or "as3lib-miniAMF" not found')
         hasDeps = False
 
     if find_spec('tomllib') is None and find_spec('tomli') is None:
-        as3state.initerror.append('Dependencies: "tomllib" or "tomli" not found')
+        as3libLogger.error('Dependency "tomllib" or "tomli" not found')
         hasDeps = False
 
     if as3state.toolkit == 'Tk' and find_spec('tkinter') is None:
-        as3state.initerror.append('Dependencies: "tkinter" not found')
+        as3libLogger.error('Dependency "tkinter" not found')
         hasDeps = False
 
     if as3state.toolkit == 'Qt' and find_spec('PySide6') is None:
-        as3state.initerror.append('Dependencies: "PySide6" not found')
+        as3libLogger.error('Dependency "PySide6" not found')
         hasDeps = False
 
     return hasDeps
@@ -127,7 +128,7 @@ def Load():
 
     toolkit = cfg['GUIToolkit']
     if toolkit not in {'Tk', 'Qt'}:
-        print('[as3lib] Info: Using default GUI Toolkit')
+        as3libLogger.info('Using default GUI Toolkit')
         toolkit = 'Tk'
     as3state.toolkit = toolkit
 
@@ -138,7 +139,7 @@ def Load():
     as3state.TraceOutputFileEnable = cfg['mm.cfg']['TraceOutputFileEnable']
     tempTraceOutputFileName = cfg['mm.cfg']['TraceOutputFileName']
     if tempTraceOutputFileName == '' or Path(tempTraceOutputFileName).is_dir():
-        print('[as3lib] Info: Using defualt TraceOutputFileName')
+        as3libLogger.info('Using defualt TraceOutputFileName')
         tempTraceOutputFileName = as3state.librarydirectory / 'flashlog.txt'
     as3state.TraceOutputFileName = Path(tempTraceOutputFileName)
     if as3state.TraceOutputFileName.exists():

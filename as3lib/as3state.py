@@ -13,7 +13,6 @@ toolkit = None  # The toolkit to use for GUI. Tk or Qt
 
 # initcheck
 initdone = False  # Variable to make sure this module has initialised
-initerror = []  # List of errors that happened during initialisation
 
 # Storage for singletons
 nativeApplication = None  # flash.desktop.NativeApplication
