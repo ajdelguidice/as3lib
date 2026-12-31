@@ -25,9 +25,7 @@ if not as3state.initdone:
     if as3state.platform == '':
         as3state.initerror.append('Could not determine current platform.')
     elif as3state.platform == 'Linux':
-        as3state.displayserver = os.environ.get('XDG_SESSION_TYPE', 'error')
-        if as3state.displayserver not in {'x11', 'wayland'}:
-            as3state.initerror.append(f'Platform/Linux: Session type "{as3state.displayserver}" not supported.')
+        ...
     elif as3state.platform == 'Windows':
         ...
     else:
