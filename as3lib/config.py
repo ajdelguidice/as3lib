@@ -8,18 +8,33 @@ from pathlib import Path
 
 def _dependencyCheck():
     hasDeps = True
-    if find_spec('PIL') is None:  # https://pypi.org/project/Pillow
-        as3state.initerror.append('Dependencies/Python: "Pillow" not found')
+
+    # https://pypi.org/project/Pillow
+    if find_spec('PIL') is None:
+        as3state.initerror.append('Dependencies: "Pillow" not found')
         hasDeps = False
-    if find_spec('tkhtmlview') is None:  # https://pypi.org/project/tkhtmlview
-        as3state.initerror.append('Dependencies/Python: "tkhtmlview" not found')
+
+    # https://pypi.org/project/tkhtmlview
+    if find_spec('tkhtmlview') is None:
+        as3state.initerror.append('Dependencies: "tkhtmlview" not found')
         hasDeps = False
+
     if find_spec('miniamf') is None:
-        as3state.initerror.append('Dependencies/Python: "Mini-AMF" or "as3lib-miniAMF" not found')
+        as3state.initerror.append('Dependencies: "Mini-AMF" or "as3lib-miniAMF" not found')
         hasDeps = False
+
     if find_spec('tomllib') is None and find_spec('tomli') is None:
-        as3state.initerror.append('Dependencies/Python: "tomllib" or "tomli" not found')
+        as3state.initerror.append('Dependencies: "tomllib" or "tomli" not found')
         hasDeps = False
+
+    if as3state.toolkit == 'Tk' and find_spec('tkinter') is None:
+        as3state.initerror.append('Dependencies: "tkinter" not found')
+        hasDeps = False
+
+    if as3state.toolkit == 'Qt' and find_spec('PySide6') is None:
+        as3state.initerror.append('Dependencies: "PySide6" not found')
+        hasDeps = False
+
     return hasDeps
 
 
@@ -109,13 +124,15 @@ def Load():
 
     # Load some values into global state
     as3state.addedFeatures = cfg['addedFeatures']
+
+    toolkit = cfg['GUIToolkit']
+    if toolkit not in {'Tk', 'Qt'}:
+        print('[as3lib] Info: Using default GUI Toolkit')
+        toolkit = 'Tk'
+    as3state.toolkit = toolkit
+
     as3state.hasDependencies = True if cfg['dependenciesPassed'] and cfg['version'] == __version__ else _dependencyCheck()
     as3state.flashVersion = cfg['flashVersion']
-    if cfg['GUIToolkit'] in {'Tk', 'Qt'}:
-        as3state.toolkit = cfg['GUIToolkit']
-    else:
-        print('[as3lib] Info: Using default GUI Toolkit')
-        as3state.toolkit = 'Tk'
     as3state.ErrorReportingEnable = cfg['mm.cfg']['ErrorReportingEnable']
     as3state.MaxWarnings = cfg['mm.cfg']['MaxWarnings']
     as3state.TraceOutputFileEnable = cfg['mm.cfg']['TraceOutputFileEnable']
