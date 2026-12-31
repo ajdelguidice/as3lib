@@ -2,11 +2,23 @@ from . import as3state, config
 from ._toplevel.trace import trace
 from .helpers import isValidDirectory, as3libLogger
 import builtins
+import logging
 import os
 from functools import partial
 from miniamf import add_type
 from miniamf.amf3 import IntVector, UintVector, DoubleVector, ObjectVector
 from pathlib import Path
+
+
+# Debug mode stuff
+def EnableDebug():
+    as3state.as3DebugEnable = True
+    as3libLogger.setLevel(logging.DEBUG)
+
+
+def DisableDebug():
+    as3state.as3DebugEnable = False
+    as3libLogger.setLevel(logging.WARNING)
 
 
 # Initialise as3lib
@@ -22,6 +34,14 @@ if not as3state.initdone:
     as3state.desktopdirectory = Path(os.environ.get('XDG_DESKTOP_DIR', as3state.userdirectory / 'Desktop'))
     as3state.documentsdirectory = Path(os.environ.get('XDG_DOCUMENTS_DIR', as3state.userdirectory / 'Documents'))
 
+    # Get debug mode environment variable
+    env_debugMode = os.environ.get('AS3LIB_DEBUG')
+    if env_debugMode is not None and int(env_debugMode) == 1:
+        EnableDebug()
+    else:
+        DisableDebug()
+
+    # Warn about unsupported platforms
     if as3state.platform == '':
         as3libLogger.warning('Could not determine current platform.')
     elif as3state.platform not in {'Linux', 'Windows'}:
@@ -30,7 +50,7 @@ if not as3state.initdone:
     # Load the config
     config.Load()
 
-    # Get environment variables
+    # Get other environment variables
     env_toolkit = os.environ.get('AS3LIB_TOOLKIT')
     if env_toolkit is not None and env_toolkit in {'Tk', 'Qt'}:
         as3state.toolkit = env_toolkit
@@ -106,16 +126,6 @@ as3state.audioDeviceManager = AudioDeviceManager()
 
 
 # Library state setting functions
-def EnableDebug():
-    as3state.as3DebugEnable = True
-    as3libLogger.setLevel(logging.DEBUG)
-
-
-def DisableDebug():
-    as3state.as3DebugEnable = False
-    as3libLogger.setLevel(logging.WARNING)
-
-
 def setDataDirectory(dir_: str):
     dir_ = Path(dir_)
     if not isValidDirectory(dir_):
