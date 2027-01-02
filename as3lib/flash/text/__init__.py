@@ -1,5 +1,5 @@
 from __future__ import annotations
-from as3lib import Array, as3state, Boolean, Class, false, Number, Object, String
+from as3lib import Array, as3state, Boolean, Class, false, null, Number, Object, String
 from as3lib.flash.events import EventDispatcher
 from as3lib.flash.display import DisplayObject, InteractiveObject
 from . import engine, ime
@@ -177,7 +177,163 @@ class TextFieldType(Object):
 
 
 class TextFormat(Object):
-    ...
+    # TODO: Properties
+    @property
+    def align(self):
+        raise NotImplementedError
+
+    @align.setter
+    def align(self, value: String):
+        raise NotImplementedError
+
+    @property
+    def blockIndent(self):
+        raise NotImplementedError
+
+    @blockIndent.setter
+    def blockIndent(self, value: Object):
+        raise NotImplementedError
+
+    @property
+    def bold(self):
+        raise NotImplementedError
+
+    @bold.setter
+    def bold(self, value: Object):
+        raise NotImplementedError
+
+    @property
+    def bullet(self):
+        raise NotImplementedError
+
+    @bullet.setter
+    def bullet(self, value: Object):
+        raise NotImplementedError
+
+    @property
+    def color(self):
+        raise NotImplementedError
+
+    @color.setter
+    def color(self, value: Object):
+        raise NotImplementedError
+
+    @property
+    def font(self) -> String:
+        return self._font
+
+    @font.setter
+    def font(self, value: String):
+        self._font = String(value)[:64]
+
+    @property
+    def indent(self):
+        raise NotImplementedError
+
+    @indent.setter
+    def indent(self, value: Object):
+        raise NotImplementedError
+
+    @property
+    def italic(self):
+        raise NotImplementedError
+
+    @italic.setter
+    def italic(self, value: Object):
+        raise NotImplementedError
+
+    @property
+    def kerning(self):
+        raise NotImplementedError
+
+    @kerning.setter
+    def kerning(self, value: Object):
+        raise NotImplementedError
+
+    @property
+    def leading(self):
+        raise NotImplementedError
+
+    @leading.setter
+    def leading(self, value: Object):
+        raise NotImplementedError
+
+    @property
+    def leftMargin(self):
+        raise NotImplementedError
+
+    @leftMargin.setter
+    def leftMargin(self, value: Object):
+        raise NotImplementedError
+
+    @property
+    def size(self):
+        raise NotImplementedError
+
+    @size.setter
+    def size(self, value: Object):
+        raise NotImplementedError
+
+    @property
+    def tabStops(self):
+        raise NotImplementedError
+
+    @tabStops.setter
+    def tabStops(self, value: Array):
+        raise NotImplementedError
+
+    @property
+    def target(self):
+        raise NotImplementedError
+
+    @target.setter
+    def target(self, value: String):
+        raise NotImplementedError
+
+    @property
+    def underline(self):
+        raise NotImplementedError
+
+    @underline.setter
+    def underline(self, value: underline):
+        raise NotImplementedError
+
+    @property
+    def url(self):
+        raise NotImplementedError
+
+    @url.setter
+    def url(self, value: String):
+        raise NotImplementedError
+
+    def __init__(self, font: String = null, size: Object = null,
+                 color: Object = null, bold: Object = null,
+                 italic: Object = null, underline: Object = null,
+                 url: String = null, target: String = null,
+                 align: String = null, leftMargin: Object = null,
+                 rightMargin: Object = null, indent: Object = null,
+                 leading: Object = null):
+        # NOTE: Defaults if null is provided (not sure if this is set here or at the spots which it used):
+        #    align = "left"
+        #    blockIndent = 0
+        #    bold = false
+        #    bullet = false
+        #    color = 0x000000
+        #    font = "Times New Roman" (default font is Times on Mac OS X)
+        #    indent = 0
+        #    italic = false
+        #    kerning = false
+        #    leading = 0
+        #    leftMargin = 0
+        #    letterSpacing = 0
+        #    rightMargin = 0
+        #    size = 12
+        #    tabStops = [] (empty array)
+        #    target = "" (empty string)
+        #    underline = false
+        #    url = "" (empty string)
+        self.font = font
+        ...
 
 
 class TextFormatAlign(Object):
