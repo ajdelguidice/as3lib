@@ -29,7 +29,7 @@ dependencies = [
 Homepage = "https://github.com/ajdelguidice/as3lib"
 
 [pyproject.optional-dependencies]
-qt-backend = ["pyside6"]
+qt-backend = ["PySide6"]
 
 [tool.setuptools]
 packages = ["as3lib", "as3lib._toplevel", "as3lib.com", "as3lib.fl", "as3lib.flash", "as3lib.flash.text", "as3lib.tests", "as3lib.tests.flash"]
@@ -39,14 +39,30 @@ version = {attr = "as3lib.as3state.__version__"}
 
 [tool.tox]
 requires = ["tox"]
-env_list = ["py3", "py313", "py310"]
+env_list = ["py3", "py313-tk", "py313-qt", "py310-tk", "py310-qt"]
 
 [tool.tox.env_run_base]
 runner = "uv-venv-runner"
-deps = ["pyside6"]
+deps = ["PySide6"]
 commands = [["python","-m","unittest","discover","as3lib/tests"]]
 pass_env = ['XDG_DESKTOP_DIR', 'XDG_DOCUMENTS_DIR', 'XDG_SESSION_TYPE', 'XDG_RUNTIME_DIR', 'WAYLAND_DISPLAY']
 
 [tool.tox.env.py3]
 deps = ["flake8"]
 commands = [["-","flake8","--exclude","build,dist,configs,.tox,oldfiles","--ignore","E501,E226"]]
+
+[tool.tox.env.py313-tk]
+env_python = "313"
+set_env = { AS3LIB_TOOLKIT = "Tk"}
+
+[tool.tox.env.py313-qt]
+env_python = "313"
+set_env = { AS3LIB_TOOLKIT = "Qt"}
+
+[tool.tox.env.py310-tk]
+env_python = "310"
+set_env = { AS3LIB_TOOLKIT = "Tk"}
+
+[tool.tox.env.py310-qt]
+env_python = "310"
+set_env = { AS3LIB_TOOLKIT = "Qt"}
