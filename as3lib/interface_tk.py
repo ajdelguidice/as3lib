@@ -8,7 +8,6 @@ import tkinter
 from tkinter import filedialog
 from tkinter.ttk import Combobox, Notebook
 import tkhtmlview
-from importlib.util import find_spec
 
 
 if as3state.toolkit != 'Tk':
@@ -481,69 +480,6 @@ class itkScrolledListBox(itkBaseWidget, ScrolledListbox):
         self.update()
 
 
-class _ComboLabelWithRadioButtons(tkinter.Label):
-    def __init__(self, master=None, **kwargs):
-        numOptions = kwargs.pop('numOptions', 2)
-        self.frame = tkinter.Frame(master)
-        self.radiobuttons = []
-        self.rbvar = tkinter.IntVar()
-        tkinter.Label.__init__(self, self.frame, anchor='nw', **kwargs)
-        self.pack(side='top', fill='both')
-        for i in range(numOptions):
-            self.radiobuttons.append(tkinter.Radiobutton(self.frame, variable=self.rbvar, anchor='nw', value=i))
-            self.radiobuttons[i].pack(side='top', fill='both')
-        text_meths = vars(tkinter.Label).keys()
-        methods = vars(tkinter.Pack).keys() | vars(tkinter.Grid).keys() | vars(tkinter.Place).keys()
-        methods = methods.difference(text_meths)
-        for m in methods:
-            if m[0] != '_' and m != 'config' and m != 'configure':
-                setattr(self, m, getattr(self.frame, m))
-
-
-class ComboLabelWithRadioButtons(itkBaseWidget, tkinter.Label):
-    def __init__(self, master=None, **kwargs):
-        # TODO: Add a Label widget for every radiobutton because radiobutton.foreground also changes the button colour
-        itkBaseWidget.__init__(self, _ComboLabelWithRadioButtons, master, **kwargs)
-
-    def updateText(self):
-        temp = (self._font, round(self._fontSize * self._window.mult), self._fontStyle)
-        self['font'] = temp
-        for i in self.radiobuttons:
-            i['font'] = temp
-
-    @property
-    def selected(self):
-        return self.rbvar.get()
-
-    @selected.setter
-    def selected(self, value: int):
-        self.rbvar.set(value)
-
-    def updateBackground(self):
-        self.frame['bg'] = self._bg
-        self['background'] = self._bg
-        for i in self.radiobuttons:
-            i.configure(background=self._bg, highlightbackground=self._bg)
-
-    def updateForeground(self):
-        self['foreground'] = self._fg
-        for i in self.radiobuttons:
-            i.configure(foreground=self._fg)
-
-    def updateState(self):
-        self['state'] = self._state
-        for i in self.radiobuttons:
-            i.configure(state=self._state)
-
-    def _setText(self, text):
-        if isinstance(text, (list, tuple)) and len(text) == 2:
-            self.radiobuttons[text[0]]['text'] = text[1]
-        else:
-            self['text'] = text
-
-    text = property(fset=_setText)  # This can not have a get method because get does not accept arguements
-
-
 class CheckboxWithLabel(itkBaseWidget, tkinter.Label):
     def __init__(self, master=None, **kwargs):
         self.frame = tkinter.Frame(master)
@@ -793,61 +729,6 @@ class FileEntryBox(itkBaseWidget, tkinter.Entry):
         self.l2['foreground'] = self._fg
 
 
-class ComboEntryBox(itkBaseWidget, tkinter.Button):
-    def __init__(self, master=None, **kwargs):
-        self._textwidth = kwargs.pop('textwidth')
-        self._buttonwidth = kwargs.pop('buttonwidth')
-        self._rows = kwargs.pop('rows', 1)
-        self._buttontext = kwargs.pop('buttontext', 'Ok')
-        text = list(kwargs.pop('text'))
-        if len(text) != self._rows:
-            raise Error
-        self.frame = tkinter.Frame(master)
-        if self._rows < 1:
-            raise Error(f'[as3lib.interface_tk] ComboEntryBox; rows must be greater than or equal to 1, got {self._rows}')
-        self.labels = [tkinter.Label(self.frame, text=text[i], anchor='w') for i in range(self._rows)]
-        self.entries = [tkinter.Entry(self.frame) for i in range(self._rows)]
-        itkBaseWidget.__init__(self, tkinter.Button, self.frame, text=self._buttontext, **kwargs)
-
-    def update(self):
-        if self.visible:
-            nm = self._window.mult
-            self.frame.place(x=self._x*nm, y=self._y*nm, width=self._width*nm, height=(self._height*self._rows)*nm, anchor=self._anchor)
-            for i in range(self._rows):
-                self.labels[i].place(x=-2*nm, y=i*self._height*nm, width=(self._textwidth+2)*nm, height=self._height*nm, anchor='nw')
-                self.entries[i].place(x=self._textwidth*nm, y=i*self._height*nm, width=(self._width-(self._textwidth+self._buttonwidth)-1)*nm, height=self._height*nm, anchor='nw')
-            self.place(x=(self._textwidth+(self._width-(self._textwidth+self._buttonwidth)))*nm, y=((self._rows-1)*self._height)*nm if self._rows > 1 else 0, width=self._buttonwidth*nm, height=self._height*nm, anchor='nw')
-
-    def updateText(self):
-        temp = (self._font, round(self._fontSize * self._window.mult), self._fontStyle)
-        for i in self.labels:
-            i['font'] = temp
-        for i in self.entries:
-            i['font'] = temp
-        self['font'] = temp
-
-    def updateBackground(self):
-        self.frame['bg'] = self._bg
-        for i in self.labels:
-            i['background'] = self._bg
-        self['background'] = self._bg
-
-    def updateForeground(self):
-        for i in self.labels:
-            i['foreground'] = self._fg
-        self['foreground'] = self._fg
-
-    def getEntry(self, number, *args):
-        return self.entries[number].get()
-
-    def getEntries(self, *args):
-        return [i.get() for i in self.entries]
-
-    def destroy(self):
-        super().destroy()
-        self.frame.destroy()
-
-
 class itkDisplay(itkFrame):
     def update(self):
         if self.visible:
@@ -1092,9 +973,6 @@ class itkWindow(tkinter.Toplevel):
 
     def addNBFrame(self, master: str, name: str, **kwargs):
         self.addWidget(itkNBFrame, master, name, **kwargs)
-
-    def addLabelWithRadioButtons(self, master: str, name: str, **kwargs):
-        self.addWidget(ComboLabelWithRadioButtons, master, name, **kwargs)
 
     def resizeChildren(self):
         for i in self.images.values():
