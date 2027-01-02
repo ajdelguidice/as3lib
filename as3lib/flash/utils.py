@@ -7,6 +7,7 @@ import builtins
 from miniamf import util
 from miniamf.amf3 import ByteArray as _ByteArray
 from threading import Timer as timedExec
+from typing import Callable
 
 
 def _INTERVAL_ID_GEN():
@@ -48,7 +49,7 @@ def getQualifiedSuperclassName(value):
     raise NotImplementedError
 
 
-def getTimer():
+def getTimer() -> int:
     return int(util.utcnow().timestamp()) * 1000 - as3state.startTime
 
 
@@ -75,7 +76,7 @@ class _INTERVAL_TIMER:
         del as3state.intervals[self.id]
 
 
-def setInterval(closure: callable, delay: Number, *arguements):
+def setInterval(closure: Callable, delay: Number, *arguements) -> uint:
     id = next(_NEW_INTERVAL_ID)
     _INTERVAL_TIMER(uint(delay), closure, arguements, id)
     return id
@@ -87,7 +88,7 @@ class _TIMEOUT_TIMER(_INTERVAL_TIMER):
         del as3state.intervals[self.id]
 
 
-def setTimeout(closure: callable, delay: Number, *arguements):
+def setTimeout(closure: Callable, delay: Number, *arguements) -> uint:
     id = next(_NEW_INTERVAL_ID)
     _TIMEOUT_TIMER(uint(delay), closure, arguements, id)
     return id
@@ -109,11 +110,11 @@ class ByteArray(_ByteArray):
     defaultObjectEncoding = 3  # This can be set globally
 
     @property
-    def bytesAvailable(self):
+    def bytesAvailable(self) -> uint:
         return uint(self.remaining())
 
     @property
-    def endian(self):
+    def endian(self) -> String:
         return String(super().endian)
 
     @endian.setter
@@ -128,11 +129,11 @@ class ByteArray(_ByteArray):
         super().endian = endian
 
     @property
-    def length(self):
+    def length(self) -> uint:
         return uint(len(self))
 
     @length.setter
-    def length(self, value: int):
+    def length(self, value: uint):
         raise NotImplementedError
 
     @property
@@ -144,7 +145,7 @@ class ByteArray(_ByteArray):
         self.seek(value)
 
     @property
-    def shareable(self):
+    def shareable(self) -> Boolean:
         return self._sharable
 
     @shareable.setter
@@ -158,12 +159,12 @@ class ByteArray(_ByteArray):
     def __repr__(self):
         return f'ByteArray({self.getvalue()})'
 
-    def atomicCompareAndSwapIntAt(self, byteIndex: int, expectedValue: int, newValue: int):
+    def atomicCompareAndSwapIntAt(self, byteIndex: int, expectedValue: int, newValue: int) -> int:
         if byteIndex % 4 != 0 or byteIndex < 0:
             raise ArgumentError('ByteArray.atomicCompareAndSwapIntAt; byteIndex must be a multiple of 4 and can not be negative.')
         raise NotImplementedError
 
-    def atomicCompareAndSwapLength(self, expectedLength: int, newLength: int):
+    def atomicCompareAndSwapLength(self, expectedLength: int, newLength: int) -> int:
         '''
         In a single atomic operation, compares this byte array's length with a provided value and, if they match, changes the length of this byte array.
 
@@ -213,10 +214,10 @@ class ByteArray(_ByteArray):
         bytes.seek(offset)
         bytes.write(self.read(length))
 
-    def toJSON(self, k: String):
+    def toJSON(self, k: String) -> String:
         return String('ByteArray')
 
-    def toString(self):
+    def toString(self) -> String:
         raise NotImplementedError
 
     def uncompress(self, algorithm: String):
@@ -295,11 +296,11 @@ class Endian(Object):
 class Timer(EventDispatcher):
     # TODO: Fix timer being broken with short delays
     @property
-    def currentCount(self):
+    def currentCount(self) -> int:
         return self._currentCount
 
     @property
-    def delay(self):
+    def delay(self) -> Number:
         return self._delay
 
     @delay.setter
@@ -312,7 +313,7 @@ class Timer(EventDispatcher):
             self._delay = Number(number_ms)
 
     @property
-    def repeatCount(self):
+    def repeatCount(self) -> int:
         return self._repeatCount
 
     @repeatCount.setter
@@ -324,7 +325,7 @@ class Timer(EventDispatcher):
         self._repeatCount = number
 
     @property
-    def running(self):
+    def running(self) -> Boolean:
         return self._running
 
     def _TimerTick(self):
@@ -364,3 +365,80 @@ class Timer(EventDispatcher):
             self._timer.cancel()
             del self._timer
             self._running = false
+
+
+'''
+# NOTE: This is a test
+import asyncio
+class Timer_asyncio(EventDispatcher):
+    # TODO: Fix timer being broken with short delays
+    @property
+    def currentCount(self):
+        return self._currentCount
+
+    @property
+    def delay(self):
+        return self._delay
+
+    @delay.setter
+    def delay(self, number_ms: Number):
+        if self.running:
+            self.stop()
+            self._delay = Number(number_ms)
+            self.start()
+        else:
+            self._delay = Number(number_ms)
+
+    @property
+    def repeatCount(self):
+        return self._repeatCount
+
+    @repeatCount.setter
+    def repeatCount(self, number: int):
+        # If repeatCount is set to a total that is the same or less then currentCount the timer stops and will not fire again.
+        number = int(number)
+        if number <= self._currentCount:
+            self.stop()
+        self._repeatCount = number
+
+    @property
+    def running(self):
+        return self._running
+
+    async def _TimerLoop(self):
+        while self.currentCount < self.repeatCount or self.repeatCount == 0:
+            await asyncio.sleep(self.delay._value/1000)
+            self.dispatchEvent(TimerEvent('timer'))
+            self._currentCount += 1
+        self.dispatchEvent(TimerEvent('timerComplete'))
+
+    def __init__(self, delay: Number, repeatCount: int = 0):
+        super().__init__()
+        self._currentCount = int(0)
+        self._running = false
+        if delay < 0:
+            raise Error()
+        self.delay = delay
+        self.repeatCount = repeatCount
+
+    def reset(self):
+        self.stop()
+        self._currentCount = int(0)
+
+    async def _start(self):
+        self._timer = asyncio.create_task(self._TimerLoop())
+        self._running = true
+        try:
+            await self._timer
+        finally:
+            del self._timer
+            self._running = false
+
+    def start(self):
+        if not self.running and (self.currentCount < self.repeatCount or self.repeatCount == 0):
+            asyncio.run(self._start())
+
+    def stop(self):
+        if self.running:
+            self._timer.cancel()
+'''
